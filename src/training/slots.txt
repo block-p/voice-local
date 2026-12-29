@@ -1,0 +1,839 @@
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0 13 8 0
+en-US 3 0
+en-US 3 0 13 0
+en-US 3 0 13 7 0
+en-US 3 0 7 0
+en-US 3 0
+en-US 3 0
+en-US 3 7 0
+en-US 3 0 0
+en-US 3 0
+en-US 3 0
+en-US 3 0 7
+en-US 3 7 0
+en-US 3 0 0 7
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 7 0 0
+en-US 3 0
+en-US 3 0
+en-US 3 7 13 0
+en-US 3 7
+en-US 3 0 0
+en-US 3 0
+en-US 3 11 8 13 11 0
+en-US 3 0
+en-US 3 0 11 0
+en-US 3 0 0
+en-US 3 0
+en-US 3 0 0
+en-US 3 0 0
+en-US 3 7 11 0 8 13 0 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0 0
+en-US 3 0
+en-US 3 0 7
+en-US 3 0 13 0
+en-US 3 0 0 0 0
+en-US 3 0 13 0
+en-US 3 8
+en-US 3 0 0 11 0 13 0
+en-US 3 0 11 0 13 0
+en-US 3 0 0
+en-US 3 0
+en-US 3 0
+en-US 3 0 0
+en-US 3 0 0
+en-US 3 7 0
+en-US 3 0
+en-US 3 0
+en-US 3 0 0
+en-US 3 0
+en-US 3 0 7
+en-US 3 0 0 0 0
+en-US 3 0 0 11 0 7
+en-US 3 7
+en-US 3 0 0
+en-US 3 0
+en-US 4 12
+en-US 3 0
+en-US 3 7
+en-US 4 0
+en-US 4 10
+en-US 4 0 0 0
+en-US 4 10
+en-US 4 12
+en-US 4 0
+en-US 4 12
+en-US 4 10 11 0
+en-US 4 0 11 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0
+en-US 4 0
+en-US 4 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0 0
+en-US 4 0
+en-US 4 0
+en-US 4 0 0
+en-US 4 0
+en-US 4 10 11 0
+en-US 4 0 11 0
+en-US 4 12 10
+en-US 4 0
+en-US 4 12 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0 0
+en-US 4 0
+en-US 4 0 12
+en-US 4 0
+en-US 4 0
+en-US 4 0
+en-US 4 1 1
+en-US 4 0
+en-US 4 0 10
+en-US 4 0 0
+en-US 4 10 11 0
+en-US 4 0
+en-US 4 0 12
+en-US 4 10 11
+en-US 4 0 0
+en-US 4 0
+en-US 4 0 0
+en-US 4 0 0 0
+en-US 4 10 11 0
+en-US 4 0 0
+en-US 4 0 12
+en-US 4 0 0 12
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 10 0 7 0 0
+en-US 4 0
+en-US 4 0
+en-US 4 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 11 11 0
+en-US 4 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0 0
+en-US 4 0
+en-US 4 0 0
+en-US 4 0
+en-US 4 0 0
+en-US 4 0
+en-US 4 0
+en-US 4 0
+en-US 4 0
+en-US 4 0
+en-US 4 12 11 0
+en-US 4 0 0 0
+en-US 4 0 11 0
+en-US 4 0 11 0
+en-US 4 10 11 0 0 11 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 10 11 0
+en-US 4 8 7
+en-US 4 0 0
+en-US 4 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 10 11 12
+en-US 4 12 12
+en-US 4 0 0
+en-US 4 0
+en-US 4 0 0
+en-US 4 0 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 10 11 12 12
+en-US 4 0 0 12 12
+en-US 4 0
+en-US 4 0 0
+en-US 4 0
+en-US 4 12 0
+en-US 4 1 0 0
+en-US 4 0
+en-US 4 0 0 0
+en-US 4 0 10
+en-US 4 0 0
+en-US 4 0 12
+en-US 4 11 0 1 1
+en-US 4 0 0 0
+en-US 4 0 0 12
+en-US 4 0 0 0
+en-US 4 0 0
+en-US 4 10 11 0 0 0
+en-US 4 0 0
+en-US 4 0
+en-US 4 12 0
+en-US 4 0 0 0
+en-US 4 0 0
+en-US 4 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 10 11 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0 0
+en-US 4 0 12 12
+en-US 4 0 0
+en-US 4 0 12 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 12
+en-US 4 0
+en-US 4 0 12
+en-US 4 0
+en-US 4 0 11 11 0 0
+en-US 4 0 0
+en-US 4 1 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 12
+en-US 4 0 0 0 0
+en-US 4 10 11 0
+en-US 4 0
+en-US 4 10 0 11 0 0
+en-US 4 10 11 0
+en-US 4 0 0
+en-US 4 0 0 0 17 0
+en-US 4 0 12
+en-US 4 0 0 0 12
+en-US 4 0 12
+en-US 4 0 0 0
+en-US 4 0 0 0
+en-US 4 0
+en-US 4 0
+en-US 4 0
+en-US 4 0
+en-US 4 0
+en-US 4 0 0 0
+en-US 4 10 11 0 0 11 0
+en-US 4 0 0 11 0 0
+en-US 4 11 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 10 11 0
+en-US 4 0 0
+en-US 4 10 11 0
+en-US 4 10 11 0
+en-US 4 0 0 0
+en-US 4 0
+en-US 4 0 12
+en-US 4 0 11 11 0
+en-US 4 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 11 0 0 1
+en-US 4 0 0
+en-US 4 0 12
+en-US 4 0
+en-US 4 0 0
+en-US 4 0 10
+en-US 4 16 0 11 0 0 11 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 12
+en-US 4 0 0
+en-US 4 0 0 0 13 0 0
+en-US 4 0
+en-US 4 0 0
+en-US 4 0 0
+en-US 4 0 0 0
+en-US 4 10 0 0 11 12
+en-US 3 7
+en-US 3 0 0
+en-US 3 0
+en-US 3 0
+en-US 3 7 0
+en-US 3 7
+en-US 3 7
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 7
+en-US 3 0 0
+en-US 3 0
+en-US 3 0 7
+en-US 3 0 7
+en-US 3 7
+en-US 3 0
+en-US 3 0 7
+en-US 3 7
+en-US 3 0 0
+en-US 3 0 0
+en-US 3 7
+en-US 3 8
+en-US 3 7
+en-US 3 0
+en-US 3 7
+en-US 3 0 0
+en-US 3 7 0 0 0
+en-US 3 8 8
+en-US 3 0
+en-US 3 0 0
+en-US 3 0
+en-US 3 7 0
+en-US 3 7 0
+en-US 3 0 7
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 7 0
+en-US 3 0 7
+en-US 3 0
+en-US 3 0 0 0
+en-US 3 0 0 0
+en-US 3 0 0
+en-US 3 0 0 0
+en-US 3 0 0
+en-US 3 0
+en-US 3 0 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0 0
+en-US 3 0 7
+en-US 3 7 0
+en-US 3 0
+en-US 3 0 0
+en-US 3 0 0 0
+en-US 3 0 11 7
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 7 0
+en-US 3 0
+en-US 3 0 7
+en-US 3 0
+en-US 3 0 7
+en-US 3 0
+en-US 3 0 7
+en-US 3 0
+en-US 3 8 7 0
+en-US 3 0
+en-US 3 0
+en-US 3 0 0 7
+en-US 3 0 0
+en-US 3 0 0
+en-US 3 7 0
+en-US 3 0 7 0
+en-US 3 7 0
+en-US 3 0 0 0
+en-US 3 0
+en-US 3 7 0
+en-US 3 0 0
+en-US 3 7 0
+en-US 3 7
+en-US 3 0 0 7
+en-US 3 0 13 7
+en-US 3 0
+en-US 3 7
+en-US 3 8 7
+en-US 3 0 0
+en-US 3 7 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 0 0
+en-US 3 0 0
+en-US 3 0 0
+en-US 3 0 0 0
+en-US 3 7 13 0
+en-US 3 7
+en-US 3 0
+en-US 3 0 0
+en-US 3 0
+en-US 3 0
+en-US 3 0
+en-US 3 7 0
+en-US 3 0
+en-US 3 8 7
+en-US 3 0 0
+en-US 4 0 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0 0 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0 13 9
+fa-IR 3 0
+fa-IR 3 0 0 13 7 9 0 0
+fa-IR 3 0 0 13 7
+fa-IR 3 0 7 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 7 0 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0 7
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0 7
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0 7
+fa-IR 3 7
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 7 13 7
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 7 11 0 0 0 13 0 0 7
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 7 0 0
+fa-IR 3 0 13 0
+fa-IR 3 0
+fa-IR 3 0 13 0
+fa-IR 3 9
+fa-IR 3 0 0 11 0 13 7
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0 11 7 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 4 12
+fa-IR 3 7
+fa-IR 4 0
+fa-IR 4 12
+fa-IR 4 10
+fa-IR 4 10 0
+fa-IR 4 0 0 0 0
+fa-IR 4 12
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 11 0 10 0
+fa-IR 4 11 0 0
+fa-IR 4 0 0 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0 12
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 11 0
+fa-IR 4 0 0
+fa-IR 4 10
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 10 0 0
+fa-IR 4 0 0 0
+fa-IR 4 0 0
+fa-IR 4 12 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 7
+fa-IR 4 0
+fa-IR 4 2 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 10 0
+fa-IR 4 0 11
+fa-IR 4 10 0
+fa-IR 4 12 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 0 0
+fa-IR 4 0 0 0
+fa-IR 4 0 11 0 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 12 0 0
+fa-IR 4 0 0 0
+fa-IR 4 0 0
+fa-IR 4 7 11 11 0 0 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0 0 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 0 10
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 12 11 0
+fa-IR 4 0 12 0
+fa-IR 4 11 0
+fa-IR 4 0 11 11 0 0
+fa-IR 4 0 0
+fa-IR 4 10 10 0
+fa-IR 4 7 9
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 11 10 0
+fa-IR 4 12 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 11 0 0
+fa-IR 4 0 0 11 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 10 12 12
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0 10 11 0 0
+fa-IR 4 0
+fa-IR 4 0 0 0
+fa-IR 4 0 0
+fa-IR 4 10 0
+fa-IR 4 2 0 0
+fa-IR 4 12 0 13 0
+fa-IR 4 0 0 12
+fa-IR 4 0 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0 0
+fa-IR 4 12 0
+fa-IR 4 0
+fa-IR 4 12
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0 0
+fa-IR 4 0 0 0
+fa-IR 4 0
+fa-IR 4 11 0 0
+fa-IR 4 0 0
+fa-IR 4 10 0
+fa-IR 4 12 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0 0 0
+fa-IR 4 12 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 18 0
+fa-IR 4 0
+fa-IR 4 0 12
+fa-IR 4 11 0 0
+fa-IR 4 0 0
+fa-IR 4 12 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 11 0 0
+fa-IR 4 0 0
+fa-IR 4 0 2
+fa-IR 4 0 0
+fa-IR 4 12 0
+fa-IR 4 0 0
+fa-IR 4 0 0 11 0 0
+fa-IR 4 0 0
+fa-IR 4 12 0 0
+fa-IR 4 0 0 0 11 0 0
+fa-IR 4 0 0
+fa-IR 4 12 0 11 10 0
+fa-IR 4 0 18
+fa-IR 4 0 0
+fa-IR 4 0 11 0 0
+fa-IR 4 0 11 0
+fa-IR 4 0 0
+fa-IR 4 0 10 0 0
+fa-IR 4 12 0 0
+fa-IR 4 12 0 0 0 0
+fa-IR 4 0 0
+fa-IR 4 12 0
+fa-IR 4 0 0 0 12
+fa-IR 4 0 0 0 0
+fa-IR 4 6
+fa-IR 4 0 10
+fa-IR 4 0
+fa-IR 4 0 0 0 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 0 0
+fa-IR 4 0 11 11 0 0 0
+fa-IR 4 0 0 11 10 0
+fa-IR 4 0 4
+fa-IR 4 0 0
+fa-IR 4 10 0
+fa-IR 4 0 12
+fa-IR 4 0 11 0 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 11 12 10 0
+fa-IR 4 12 10 0
+fa-IR 4 0 11 0
+fa-IR 4 0 12
+fa-IR 4 0 0 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 12 0
+fa-IR 4 0 0
+fa-IR 4 0
+fa-IR 4 0 11 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 11 2 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 12 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 11 12
+fa-IR 4 4 0 11 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0 0 13 0 13 0 13 0
+fa-IR 4 0
+fa-IR 4 0
+fa-IR 4 0 0
+fa-IR 4 0 0
+fa-IR 4 0 0 11 0 0
+fa-IR 4 11 12 0 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 8 7
+fa-IR 3 7
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 7
+fa-IR 3 7 9 0 0
+fa-IR 3 0
+fa-IR 3 0 7
+fa-IR 3 7 0 0
+fa-IR 3 7 0
+fa-IR 3 7
+fa-IR 3 0
+fa-IR 3 8 7 0
+fa-IR 3 7
+fa-IR 3 7
+fa-IR 3 7
+fa-IR 3 0
+fa-IR 3 7
+fa-IR 3 7
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 7 0
+fa-IR 3 0 0
+fa-IR 3 0 0 11 7
+fa-IR 3 7 0 0
+fa-IR 3 0 9
+fa-IR 3 7
+fa-IR 3 7 0 0
+fa-IR 3 7 0
+fa-IR 3 7 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0 7
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 7 0
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0 7 9
+fa-IR 3 0 7 9
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0 7
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0 7
+fa-IR 3 0
+fa-IR 3 7 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0 7
+fa-IR 3 7 0 0
+fa-IR 3 0 7 0 9
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 7 0 0 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 7 0
+fa-IR 3 0 7
+fa-IR 3 0 0
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0 0
+fa-IR 3 0 7
+fa-IR 3 8 7 7 0 0
+fa-IR 3 7 13 7
+fa-IR 3 0
+fa-IR 3 7
+fa-IR 3 7 0
+fa-IR 3 0 7
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0 0 0
+fa-IR 3 7 0 0 13 7 9
+fa-IR 3 0 7
+fa-IR 3 7 0
+fa-IR 3 9
+fa-IR 3 0 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0
+fa-IR 3 0 7
+fa-IR 3 0
+fa-IR 3 7 7 0
+fa-IR 3 0 0 7 0 9
+fa-IR 3 0 0
+fa-IR 4 0 12
+fa-IR 4 0 0
