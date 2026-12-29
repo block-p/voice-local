@@ -8,9 +8,12 @@ const files=['index.html','styles.css','sw.js','rune/app.js','rune/app_bg.wasm',
 const hash=createHash('sha256');
 for(const file of ['rune/app.js','rune/app_bg.wasm'])hash.update(readFileSync('public/'+file));
 const release=hash.digest('hex').slice(0,12);
+const styleRelease=createHash('sha256').update(readFileSync('public/styles.css')).digest('hex').slice(0,12);
 for(const file of ['public/index.html','public/sw.js']){
  const before=readFileSync(file,'utf8');
- let after=before.replace(/(rune\/app(?:_bg\.wasm|\.js)\?v=)[a-f0-9]+/g,(_,prefix)=>prefix+release);
+ let after=before
+  .replace(/(rune\/app(?:_bg\.wasm|\.js)\?v=)[a-f0-9]+/g,(_,prefix)=>prefix+release)
+  .replace(/(styles\.css\?v=)[a-f0-9]+/g,(_,prefix)=>prefix+styleRelease);
  if(file.endsWith('sw.js')){
   const version=createHash('sha256').update(readFileSync('public/index.html')).update(readFileSync('public/styles.css')).digest('hex').slice(0,12);
   after=after.replace(/voice-local-shell-v[a-f0-9]+/,'voice-local-shell-v'+version);

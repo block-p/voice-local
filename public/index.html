@@ -8,12 +8,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Voice local">
-  <link rel="preload" href="./rune/app_bg.wasm?v=a3ba2e414423" as="fetch" type="application/wasm" crossorigin fetchpriority="high">
-  <link rel="modulepreload" href="./rune/app.js?v=a3ba2e414423">
+  <link rel="preload" href="./rune/app_bg.wasm?v=37ddd2a67fb6" as="fetch" type="application/wasm" crossorigin fetchpriority="high">
+  <link rel="modulepreload" href="./rune/app.js?v=37ddd2a67fb6">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=9533cfb79716">
   <title>Voice local · TinyASR</title>
 </head>
 <body>
@@ -38,32 +38,47 @@
         <p id="fallback-status" class="fallback-status" role="status" aria-live="polite" hidden>Preparing TinyASR…</p>
       </section>
       <section class="fallback-pack" aria-label="Language model">
-        <button id="fallback-language" class="fallback-language" type="button" disabled aria-label="Choose language">
-          <svg class="icon pack-globe" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18Z"/></svg>
-          <span class="fallback-pack-copy"><strong id="fallback-language-name">Language</strong><small id="fallback-hint">Preparing language pack…</small></span>
-          <svg class="icon fallback-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-        </button>
-        <span class="fallback-pack-divider" aria-hidden="true"></span>
-        <button id="fallback-load" class="fallback-pack-action" type="button" disabled aria-label="Save pack">
-          <svg id="fallback-load-icon" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-        </button>
+        <div class="fallback-pack-row">
+          <button id="fallback-language" class="fallback-language" type="button" disabled aria-label="Choose language">
+            <svg class="icon pack-globe" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18Z"/></svg>
+            <span class="fallback-pack-copy"><strong id="fallback-language-name">Language</strong><small id="fallback-hint">Preparing language pack…</small></span>
+            <svg class="icon fallback-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+          <span class="fallback-pack-divider" aria-hidden="true"></span>
+          <button id="fallback-load" class="fallback-pack-action" type="button" disabled aria-label="Save pack">
+            <svg id="fallback-load-icon" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+          </button>
+        </div>
         <div id="fallback-download" class="fallback-download" hidden>
           <span id="fallback-download-message"></span>
           <div class="fallback-progress"><span id="fallback-progress"></span></div>
         </div>
       </section>
-      <section class="fallback-transcript" aria-label="Transcript">
+      <section class="fallback-transcript" aria-label="Notes">
         <header class="fallback-transcript-head">
-          <h2 id="fallback-transcript-title">Transcript</h2>
+          <h2 id="fallback-transcript-title">Notes</h2>
           <div class="fallback-tools">
-            <button id="fallback-download-text" type="button" disabled aria-label="Download text" title="Download text"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
-            <button id="fallback-copy" type="button" disabled aria-label="Copy transcript" title="Copy transcript"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v12H9zM15 6V3H4v13h2"/></svg></button>
+            <button id="fallback-download-text" type="button" disabled aria-label="Download Markdown" title="Download Markdown"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+            <button id="fallback-copy" type="button" disabled aria-label="Copy" title="Copy"><svg id="fallback-copy-icon" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v12H9zM15 6V3H4v13h2"/></svg><span id="fallback-copy-label">Copy</span></button>
             <button id="fallback-clear" type="button" disabled aria-label="Clear transcript" title="Clear transcript"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 7l1 14h10l1-14M9 7V4h6v3m-5 4v6m4-6v6"/></svg></button>
           </div>
         </header>
-        <div class="fallback-text-wrap">
-          <svg id="fallback-empty-icon" class="icon fallback-empty-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h12M4 15h16M4 20h8"/></svg>
-          <pre id="fallback-text">Record or import audio to start</pre>
+        <div id="fallback-modes" class="fallback-modes" role="tablist" aria-label="Formatting mode">
+          <button type="button" role="tab" data-mode="raw" aria-pressed="false">Raw</button>
+          <button type="button" role="tab" data-mode="smart" aria-pressed="true">Smart</button>
+          <button type="button" role="tab" data-mode="dictate" aria-pressed="false">Dictation</button>
+        </div>
+        <div id="fallback-text-wrap" class="fallback-text-wrap">
+          <div class="fallback-empty">
+            <svg id="fallback-empty-icon" class="icon fallback-empty-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h12M4 15h16M4 20h8"/></svg>
+            <p id="fallback-empty-text">Speak naturally to create formatted notes</p>
+          </div>
+          <div id="fallback-doc" class="fallback-doc" hidden></div>
+          <pre id="fallback-text" class="fallback-raw" hidden></pre>
+        </div>
+        <div id="fallback-playbar" class="fallback-playbar" hidden>
+          <button id="fallback-play" class="fallback-play-btn" type="button"><svg id="fallback-play-icon" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg><span id="fallback-play-label">Play</span></button>
+          <span id="fallback-elapsed" class="fallback-elapsed">0:00 / --:--</span>
         </div>
         <audio id="player" hidden></audio>
       </section>
@@ -80,6 +95,11 @@
   <dialog id="fallback-language-dialog" class="fallback-dialog" aria-labelledby="fallback-dialog-title">
     <header><h2 id="fallback-dialog-title">Language</h2><button id="fallback-dialog-close" type="button">Done</button></header>
     <div id="fallback-language-list" class="fallback-language-list"></div>
+  </dialog>
+  <dialog id="fallback-style-dialog" class="fallback-dialog" aria-labelledby="fallback-style-title">
+    <header><h2 id="fallback-style-title">Format block</h2><button id="fallback-style-close" type="button">Cancel</button></header>
+    <p id="fallback-style-quote" class="fallback-style-quote"></p>
+    <div id="fallback-style-list" class="fallback-language-list"></div>
   </dialog>
 </div>
 <input type="file" hidden id="file" accept="audio/*,video/*">
@@ -302,13 +322,13 @@ function refresh(){
  if(frame || (!ui && !fallbackMode))return;
  frame=requestAnimationFrame(()=>{
   frame=0;
+  let active=-1;
+  if(!player.paused)for(let i=words.length-1;i>=0;i--)if(words[i].p===+player.dataset.p && words[i].t<=player.currentTime){active=i;break;}
   if(ui){
-   let active=-1;
-   if(!player.paused)for(let i=words.length-1;i>=0;i--)if(words[i].p===+player.dataset.p && words[i].t<=player.currentTime){active=i;break;}
    ui.sync(selected,ready,locked,!!recording,saveAudio,!player.paused,!!player.src&&!recording,copied,
     message,hint,download,progress,time(player.currentTime)+" / "+time(player.duration),active);
   }
-  if(fallbackMode)renderFallback();
+  if(fallbackMode)renderFallback(active);
  });
 }
 function status(value){message=value;refresh();}
@@ -594,7 +614,7 @@ async function downloadPack(m, showProgress=report) {
   const fromWifi=!!response;
   if(!response)response=await fetchModelFile(MODEL_BASE+m.file);
   if(!response.body)throw new Error("Cannot stream the model download.");
-  const wire=Number(response.headers.get("content-length")) || m.mb*1e6;
+  const wire=Number(response.headers.get("content-length")) || (local ? local.br : m.mb*1e6);
   // HTTP decoding happens before stream reads, so progress uses decoded bytes.
   const total=fromWifi ? local.decoded : wire;
   const reader=response.body.getReader();
@@ -688,6 +708,24 @@ async function getModel(i) {
 
 // Rune text links use UTF-8 byte offsets.
 const encoder=new TextEncoder();
+let lastRanges=[], lastPauses=[], byteToChar=new Int32Array(1);
+let fallbackModeName="smart", notesApi=null, fallbackNotes=null, fallbackEditing=null;
+function rebuildByteMap(){
+ byteToChar=new Int32Array(encoder.encode(plain).length+1);
+ let bi=0;
+ for(let ci=0;ci<plain.length;){
+  const cp=plain.codePointAt(ci);
+  const cl=cp>0xffff?2:1;
+  const bl=cp<0x80?1:cp<0x800?2:cp<0x10000?3:4;
+  for(let k=0;k<bl;k++)byteToChar[bi+k]=ci;
+  bi+=bl;ci+=cl;
+ }
+ byteToChar[bi]=plain.length;
+}
+function syncFallbackNotes(){
+ if(!notesApi){fallbackNotes=null;return;}
+ fallbackNotes=JSON.parse(notesApi.fallback_sync(plain,Uint32Array.from(lastPauses),fallbackModeName));
+}
 function show(){
  let bytes=0;
  plain=""; words=[];
@@ -711,6 +749,8 @@ function show(){
  }
  paras.forEach((list,p)=>{if(list.length && plain)add("\n\n");append(list,p);});
  append(openW);append(tail);
+ lastRanges=ranges;lastPauses=pauses;
+ if(fallbackMode){rebuildByteMap();syncFallbackNotes();}
  ui?.transcript(plain,Uint32Array.from(ranges),Uint32Array.from(pauses));refresh();
 }
 let paraSrc = [null];  // each paragraph's audio (a recording's WAV, a file): clicking its words plays it
@@ -831,6 +871,23 @@ async function verdict(x, sec, minP) {
 }
 // when tinylid is not sure: still one language, the likeliest it heard that a model recognizes ({lang, p}; null below 10%)
 const likeliest = r => r.top.find(t => t.lang in MODEL_OF && t.p >= 0.1) || null;
+function setWaveLevel(lvl){
+  if(ui){ui.level(lvl);return;}
+  if(!fallbackMode)return;
+  const v=Math.max(0,Math.min(1,lvl));
+  const now=performance.now()/1000;
+  for(const side of [".fallback-wave-left",".fallback-wave-right"]){
+    const bars=document.querySelectorAll(side+" i");
+    const n=bars.length;
+    bars.forEach((bar,i)=>{
+      const k=side.endsWith("left")?i:n-i-1;
+      const x=(k+1)/n;
+      const amp=(0.2+0.8*Math.abs(Math.sin(k*1.15+0.6+now*2.4)))*x;
+      const peak=recording?(18+v*54):28;
+      bar.style.setProperty("--bar",(3+amp*Math.min(34,peak)).toFixed(1)+"px");
+    });
+  }
+}
 async function mic(){
   if(recording){stopMic();return;}
   player.pause();saveAudio=false;
@@ -849,7 +906,7 @@ async function mic(){
       let energy = 0;
       for (const v of x) { peak = Math.max(peak, Math.abs(v)); energy += v * v; }
       const now = performance.now();
-      if (now - lastOrbFrame > 100) { lastOrbFrame = now; ui?.level(Math.min(1, Math.sqrt(energy / Math.max(1, x.length)) * 3.5)); }
+      if (now - lastOrbFrame > 100) { lastOrbFrame = now; setWaveLevel(Math.min(1, Math.sqrt(energy / Math.max(1, x.length)) * 3.5)); }
       heard += x.length;
       // 2 s of (near) zeros from the raw microphone: some setups only deliver sound with the browser's own processing
       // (gain control etc.); reopen it that way and keep recording. Still zeros: say which input it is.
@@ -870,9 +927,9 @@ async function mic(){
     const { stream, ctx } = await openMic(true, onChunk);
     worker.postMessage({ type: "start", file: MODELS[mi].file, lang: code(MODELS[mi].file, startLang || theLang()) });
     recording = { stream, ctx, rec };
-    ui?.level(0.15);
+    setWaveLevel(0.15);
     status(auto() ? `Listening… (${(langName(startLang))}, detecting the language)` : "Listening…");
-  } catch (err) { busy(false); status(err.message);  ui?.level(0); }
+  } catch (err) { busy(false); status(err.message);  setWaveLevel(0); }
 }
 // one detection at a time, at 1, 2 and 5 s of speech (pauses do not count); a sure answer that is not the current language switches
 // (the model downloads if needed; the recording so far is replayed into it)
@@ -959,7 +1016,7 @@ function stopMic() {
   closeMic(r);
   if (auto() && r.rec && !r.rec.cleared) finalCheck(r.rec);
   worker.postMessage({ type: "stop" });
-  ui?.level(0);busy(false);status("Stopped.");saveAudio=!!recAudio.length;
+  setWaveLevel(0);busy(false);status("Stopped.");saveAudio=!!recAudio.length;
   // the recording becomes playable: click a word to hear it from there, words light up as it plays
   const pi = r.rec ? paras.indexOf(r.rec.para) : -1;
   if (recAudio.length && pi >= 0) {
@@ -1089,9 +1146,38 @@ window.voiceDocument=async(content,download,raw)=>{
  }catch(err){status(err.message);}
 };
 window.voiceAction=key=>command(key).catch(err=>status(err.message));
-function renderFallback(){
+function appendLinkedText(el,text,baseByte,endByte,original,activeWord,liveWord){
+ el.textContent="";
+ if(!original || !lastRanges.length){
+  el.textContent=text;
+  return;
+ }
+ let cursor=0, added=false;
+ for(let j=0;j<words.length;j++){
+  const rb=lastRanges[2*j], re=lastRanges[2*j+1];
+  if(re<=baseByte)continue;
+  if(rb>=endByte)break;
+  const a=byteToChar[Math.max(rb,baseByte)]-byteToChar[baseByte];
+  const z=byteToChar[Math.min(re,endByte)]-byteToChar[baseByte];
+  if(a>=z)continue;
+  if(a>cursor)el.append(text.slice(cursor,a));
+  const span=document.createElement("span");
+  span.className="fallback-word";
+  if(j===activeWord)span.classList.add("is-active");
+  if(j===liveWord)span.classList.add("is-live");
+  span.textContent=text.slice(a,z);
+  span.onclick=ev=>{ev.stopPropagation();command("seek"+j);};
+  el.append(span);
+  cursor=z;
+  added=true;
+ }
+ if(!added){el.textContent=text;return;}
+ if(cursor<text.length)el.append(text.slice(cursor));
+}
+function renderFallback(activeWord=-1){
  const picker=$("fallback-language"),micButton=$("fallback-mic"),hasText=!!plain.trim();
  const canAct=ready&&!locked;
+ const rawMode=fallbackModeName==="raw" || !notesApi;
  micButton.disabled=!(recording||canAct);
  micButton.setAttribute("aria-label",recording?"Stop recording":"Start recording");
  $("fallback-caption").textContent=recording?"Tap to stop":locked&&player.src?"Transcribing":locked||!ready?"Preparing…":"Tap to record";
@@ -1117,16 +1203,127 @@ function renderFallback(){
  $("fallback-download-message").textContent=download;
  const bar=$("fallback-progress");
  bar.parentElement.hidden=progress<0;
- bar.style.width=(Math.max(0,Math.min(1,progress))*100)+"%";
- $("fallback-text").textContent=hasText?plain:"Record or import audio to start";
- $("fallback-text").classList.toggle("has-text",hasText);
- $("fallback-text-wrap").classList.toggle("has-content",hasText);
- $("fallback-empty-icon").hidden=hasText;
+ bar.style.width=(Math.max(0,Math.min(1,progress))*100).toFixed(1)+"%";
+
+ $("fallback-transcript-title").textContent=fallbackModeName==="raw"?"Raw":"Notes";
+ $("fallback-modes").querySelectorAll("button").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.mode===fallbackModeName)));
+ $("fallback-download-text").title=rawMode?"Download text":"Download Markdown";
+ $("fallback-download-text").setAttribute("aria-label",rawMode?"Download text":"Download Markdown");
+ $("fallback-copy-icon").innerHTML=copied?'<path d="M4 12l5 5L20 6"/>':'<path d="M9 9h11v12H9zM15 6V3H4v13h2"/>';
+ $("fallback-copy-label").textContent=copied?"Copied":"Copy";
  $("fallback-copy").disabled=!hasText;
  $("fallback-download-text").disabled=!hasText;
  $("fallback-clear").disabled=!hasText||locked;
- player.controls=!!player.src;
- player.hidden=!player.src;
+
+ $("fallback-empty-icon").innerHTML=recording
+  ?'<path d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4"/>'
+  :'<path d="M4 5h16M4 10h12M4 15h16M4 20h8"/>';
+ $("fallback-empty-text").textContent=recording
+  ?"Listening for speech…"
+  :fallbackModeName==="raw"
+   ?"Your words will appear here"
+   :fallbackModeName==="dictate"
+    ?"Say “heading”, “bullet point”, “عنوان” or “مورد بعدی”"
+    :"Speak naturally to create formatted notes";
+
+ $("fallback-text-wrap").classList.toggle("has-content",hasText);
+ const docEl=$("fallback-doc"), rawEl=$("fallback-text");
+ const liveWord=recording&&words.length?words.length-1:-1;
+ if(hasText && !rawMode && fallbackNotes){
+  rawEl.hidden=true;docEl.hidden=false;docEl.textContent="";
+  fallbackNotes.blocks.forEach((b,i)=>{
+   const rowEl=document.createElement("div");
+   rowEl.className="fallback-block";
+   const bodyEl=document.createElement("div");
+   bodyEl.className="fallback-block-body";
+   if(b.rtl)bodyEl.dir="rtl";
+   if(b.kind==="Code"||b.kind==="Important"||b.kind==="Quote")bodyEl.classList.add("is-callout");
+   if(b.kind==="Bullet"){
+    const m=document.createElement("span");m.className="fallback-marker";m.textContent="•";bodyEl.append(m);
+   }else if(b.kind==="Number"){
+    const m=document.createElement("span");m.className="fallback-marker";m.textContent=b.number+".";bodyEl.append(m);
+   }else if(b.kind==="Task"||b.kind==="Done"){
+    const chk=document.createElement("button");chk.type="button";chk.className="fallback-task-btn";
+    chk.disabled=locked;
+    chk.setAttribute("aria-label",b.kind==="Task"?"Complete task":"Reopen task");
+    chk.innerHTML=b.kind==="Task"
+     ?'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12q2 0 2 2v12q0 2-2 2H6q-2 0-2-2V6q0-2 2-2Z"/></svg>'
+     :'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>';
+    chk.onclick=()=>{if(!notesApi||locked)return;fallbackNotes=JSON.parse(notesApi.fallback_toggle(i));refresh();};
+    bodyEl.append(chk);
+   }else if(b.kind==="Quote"||b.kind==="Important"){
+    const barEl=document.createElement("span");barEl.className="fallback-callout-bar";bodyEl.append(barEl);
+   }
+   const txtEl=document.createElement("p");
+   txtEl.className="fallback-block-text kind-"+b.kind;
+   txtEl.dir="auto";
+   appendLinkedText(txtEl,b.text,b.start,b.end,b.original,activeWord,-1);
+   bodyEl.append(txtEl);
+   rowEl.append(bodyEl);
+   if(!locked && notesApi){
+    const editBtn=document.createElement("button");
+    editBtn.type="button";editBtn.className="fallback-edit-btn";
+    editBtn.setAttribute("aria-label","Format block");editBtn.title="Format block";
+    editBtn.innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h10M4 16h6M13 20l1-4 6-6 3 3-6 6Z"/></svg>';
+    editBtn.onclick=()=>openStyleChooser(i,b);
+    rowEl.append(editBtn);
+   }
+   docEl.append(rowEl);
+  });
+ }else if(hasText){
+  docEl.hidden=true;rawEl.hidden=false;rawEl.dir="auto";
+  appendLinkedText(rawEl,plain,0,encoder.encode(plain).length,true,activeWord,liveWord);
+ }else{
+  docEl.hidden=true;rawEl.hidden=true;docEl.textContent="";rawEl.textContent="";
+ }
+
+ const showPlay=!!player.src&&!recording;
+ $("fallback-playbar").hidden=!showPlay;
+ if(showPlay){
+  $("fallback-play").disabled=locked;
+  $("fallback-play-icon").innerHTML=player.paused
+   ?'<path d="M7 4v16l13-8Z"/>'
+   :'<path d="M8 5v14M16 5v14"/>';
+  $("fallback-play-label").textContent=player.paused?"Play":"Pause";
+  $("fallback-elapsed").textContent=time(player.currentTime)+" / "+time(player.duration);
+ }
+}
+function openStyleChooser(index,block){
+ fallbackEditing=index;
+ $("fallback-style-quote").textContent=block.text;
+ $("fallback-style-quote").dir=block.rtl?"rtl":"ltr";
+ const list=$("fallback-style-list");
+ const kindOrder=["Body","Title","Sub","Bullet","Number","Task","Done","Quote","Important","Question","Code"];
+ list.querySelectorAll(".fallback-language-option").forEach((opt,j)=>{
+  opt.setAttribute("aria-pressed",String(kindOrder[j]===block.kind));
+ });
+ $("fallback-style-dialog").showModal();
+}
+async function initFallbackFormatter(){
+ try{
+  const rune=await import("./rune/app.js?v=37ddd2a67fb6");
+  await rune.default({module_or_path:"./rune/app_bg.wasm?v=37ddd2a67fb6"});
+  notesApi=rune;
+  const styles=JSON.parse(notesApi.fallback_styles());
+  const list=$("fallback-style-list");
+  list.textContent="";
+  styles.forEach((title,j)=>{
+   const option=document.createElement("button");
+   option.type="button";option.className="fallback-language-option";option.setAttribute("aria-pressed","false");
+   const label=document.createElement("span");label.textContent=title;
+   const check=document.createElementNS("http://www.w3.org/2000/svg","svg");check.setAttribute("class","icon");check.setAttribute("viewBox","0 0 24 24");check.setAttribute("aria-hidden","true");check.innerHTML='<path d="m4 12 5 5L20 6"/>';
+   option.append(label,check);
+   option.onclick=()=>{
+    if(fallbackEditing!==null && notesApi){
+     fallbackNotes=JSON.parse(notesApi.fallback_style(fallbackEditing,j));
+     $("fallback-style-dialog").close();
+     refresh();
+    }
+   };
+   list.append(option);
+  });
+  rebuildByteMap();syncFallbackNotes();refresh();
+ }catch(err){console.warn("Smart formatter unavailable; using raw mode.",err);}
 }
 function startFallback(error){
  ui=null;fallbackMode=true;ready=true;
@@ -1139,21 +1336,37 @@ function startFallback(error){
   option.type="button";option.className="fallback-language-option";option.setAttribute("aria-pressed",String(i===selected));
   const label=document.createElement("span");label.textContent=choice.name;
   const check=document.createElementNS("http://www.w3.org/2000/svg","svg");check.setAttribute("class","icon");check.setAttribute("viewBox","0 0 24 24");check.setAttribute("aria-hidden","true");check.innerHTML='<path d="m4 12 5 5L20 6"/>';
-  option.append(label,check);option.onclick=()=>command("pick"+i);list.append(option);
+  option.append(label,check);option.onclick=()=>{command("pick"+i);$("fallback-language-dialog").close();};list.append(option);
  });
  picker.onclick=()=>$("fallback-language-dialog").showModal();
  $("fallback-dialog-close").onclick=()=>$("fallback-language-dialog").close();
+ $("fallback-style-close").onclick=()=>$("fallback-style-dialog").close();
+ $("fallback-modes").querySelectorAll("button").forEach(btn=>{
+  btn.onclick=()=>{
+   fallbackModeName=btn.dataset.mode;
+   syncFallbackNotes();refresh();
+  };
+ });
  $("fallback-mic").onclick=()=>command("mic");
  $("fallback-load").onclick=()=>command("loadModel");
  $("fallback-import").onclick=()=>command("filebtn");
  $("fallback-save-audio").onclick=()=>command("save");
+ $("fallback-play").onclick=()=>command("play");
  $("fallback-clear").onclick=()=>command("Clear transcript");
- $("fallback-copy").onclick=()=>window.voiceDocument(plain,false,true);
- $("fallback-download-text").onclick=()=>window.voiceDocument(plain,true,true);
+ $("fallback-copy").onclick=()=>{
+  const rawMode=fallbackModeName==="raw" || !fallbackNotes;
+  window.voiceDocument(rawMode?plain:fallbackNotes.markdown,false,rawMode);
+ };
+ $("fallback-download-text").onclick=()=>{
+  const rawMode=fallbackModeName==="raw" || !fallbackNotes;
+  window.voiceDocument(rawMode?plain:fallbackNotes.markdown,true,rawMode);
+ };
  $("fallback").querySelectorAll("[data-action]").forEach(button=>button.onclick=()=>command(button.dataset.action));
  if(error)console.warn("Rune canvas unavailable; using the browser UI.",error);
  status(window.isSecureContext?"Ready to record. Recognition runs on this device.":"Use HTTPS to enable microphone access.");
  updatePackHint();
+ setWaveLevel(0);
+ initFallbackFormatter();
  requestAnimationFrame(()=>requestAnimationFrame(startPersian));
  if(window.isSecureContext&&"serviceWorker" in navigator)
   navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(err=>console.warn("offline shell:",err));
@@ -1162,8 +1375,9 @@ try{
  if (!navigator.gpu) throw new Error("WebGPU unavailable");
  const adapter=await navigator.gpu.requestAdapter();
  if(!adapter)throw new Error("No suitable WebGPU adapter was found");
- const rune=await import("./rune/app.js?v=a3ba2e414423");
- await rune.default({module_or_path:"./rune/app_bg.wasm?v=a3ba2e414423"});
+ const rune=await import("./rune/app.js?v=37ddd2a67fb6");
+ await rune.default({module_or_path:"./rune/app_bg.wasm?v=37ddd2a67fb6"});
+ rune.start();
  ui=rune;
  ui.languages(choices.map(c=>c.name));refresh();
  ready=true;

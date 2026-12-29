@@ -3,6 +3,10 @@
 export const memory: WebAssembly.Memory;
 export const __rune_ensure_el_hooks: () => void;
 export const __wbg_jsislandhandle_free: (a: number, b: number) => void;
+export const fallback_style: (a: number, b: number) => [number, number];
+export const fallback_styles: () => [number, number];
+export const fallback_sync: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
+export const fallback_toggle: (a: number) => [number, number];
 export const jsislandhandle_is_mounted: (a: number) => number;
 export const jsislandhandle_name: (a: number) => [number, number];
 export const jsislandhandle_unmount: (a: number) => void;
@@ -10,7 +14,7 @@ export const jsislandhandle_update: (a: number, b: number, c: number) => [number
 export const languages: (a: number, b: number) => void;
 export const level: (a: number) => void;
 export const mount_rune_island: (a: any, b: number, c: number, d: number, e: number) => [number, number, number];
-export const start: () => void;
+export const start: () => [number, number];
 export const sync: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number) => void;
 export const transcript: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___u8__u32__f32__f32______true_: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
@@ -28,10 +32,10 @@ export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___js_s
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___rune_gpu_3315a5d5bfb3a399___webgpu__bindings__GpuUncapturedErrorEvent______true_: (a: number, b: number, c: any) => void;
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_Event__Event______true_: (a: number, b: number, c: any) => void;
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_FocusEvent__FocusEvent______true_: (a: number, b: number, c: any) => void;
-export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_FocusEvent__FocusEvent______true__19: (a: number, b: number, c: any) => void;
+export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_FocusEvent__FocusEvent______true__23: (a: number, b: number, c: any) => void;
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_PageTransitionEvent__PageTransitionEvent______true_: (a: number, b: number, c: any) => void;
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_WheelEvent__WheelEvent______true_: (a: number, b: number, c: any) => void;
-export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_WheelEvent__WheelEvent______true__22: (a: number, b: number, c: any) => void;
+export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_WheelEvent__WheelEvent______true__26: (a: number, b: number, c: any) => void;
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke_______true_: (a: number, b: number) => void;
 export const __wbindgen_malloc: (a: number, b: number) => number;
 export const __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;

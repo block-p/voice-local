@@ -33,6 +33,14 @@ export class JsIslandHandle {
     update(props_json: string): void;
 }
 
+export function fallback_style(index: number, style_index: number): string;
+
+export function fallback_styles(): string;
+
+export function fallback_sync(transcript: string, pauses: Uint32Array | number[], mode: string): string;
+
+export function fallback_toggle(index: number): string;
+
 export function languages(names: string[]): void;
 
 export function level(value: number): void;
@@ -61,6 +69,10 @@ export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __rune_ensure_el_hooks: () => void;
     readonly __wbg_jsislandhandle_free: (a: number, b: number) => void;
+    readonly fallback_style: (a: number, b: number) => [number, number];
+    readonly fallback_styles: () => [number, number];
+    readonly fallback_sync: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
+    readonly fallback_toggle: (a: number) => [number, number];
     readonly jsislandhandle_is_mounted: (a: number) => number;
     readonly jsislandhandle_name: (a: number) => [number, number];
     readonly jsislandhandle_unmount: (a: number) => void;
@@ -68,7 +80,7 @@ export interface InitOutput {
     readonly languages: (a: number, b: number) => void;
     readonly level: (a: number) => void;
     readonly mount_rune_island: (a: any, b: number, c: number, d: number, e: number) => [number, number, number];
-    readonly start: () => void;
+    readonly start: () => [number, number];
     readonly sync: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number) => void;
     readonly transcript: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly wasm_bindgen_659a30850290f032___convert__closures_____invoke___u8__u32__f32__f32______true_: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
@@ -86,10 +98,10 @@ export interface InitOutput {
     readonly wasm_bindgen_659a30850290f032___convert__closures_____invoke___rune_gpu_3315a5d5bfb3a399___webgpu__bindings__GpuUncapturedErrorEvent______true_: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_Event__Event______true_: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_FocusEvent__FocusEvent______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_FocusEvent__FocusEvent______true__19: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_FocusEvent__FocusEvent______true__23: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_PageTransitionEvent__PageTransitionEvent______true_: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_WheelEvent__WheelEvent______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_WheelEvent__WheelEvent______true__22: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_WheelEvent__WheelEvent______true__26: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_659a30850290f032___convert__closures_____invoke_______true_: (a: number, b: number) => void;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;

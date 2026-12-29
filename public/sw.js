@@ -1,6 +1,6 @@
-const CACHE = "voice-local-shell-v393a79e6bf15";
-const shell = ["./", "./styles.css", "./manifest.webmanifest", "./icon.svg",
-  "./apple-touch-icon.png", "./rune/app.js?v=a3ba2e414423", "./rune/app_bg.wasm?v=a3ba2e414423"];
+const CACHE = "voice-local-shell-v0e66ee7ab818";
+const shell = ["./", "./styles.css?v=9533cfb79716", "./manifest.webmanifest", "./icon.svg",
+  "./apple-touch-icon.png", "./rune/app.js?v=37ddd2a67fb6", "./rune/app_bg.wasm?v=37ddd2a67fb6"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
