@@ -32,6 +32,21 @@ python3 wifi.py 192.168.100.4/24 /path/to/cert.pem /path/to/key.pem
 
 The server listens on port 18764 and limits clients to the selected subnet. It negotiates Brotli or gzip from target/encoded/ and falls back to the original files. Python's basic http.server command above serves the original files only. Use a trusted certificate for dependable service-worker caching.
 
+## Cloudflare Pages
+
+Cloudflare Pages serves the same site from `public/` but limits each static asset to 25 MiB. `cloudflare.mjs` builds a Pages bundle in `target/cloudflare/`:
+
+- The two large language packs (`fa.tzf` and `en-ru-uk.tzf`) are split into two sub-20 MiB parts and precompressed with quality-11 Brotli. `sizes.json` lists the parts and the browser downloads and reassembles them through the normal pack flow, falling back to Hugging Face if a part fails.
+- The shell, Rune, formatter, runtime WASM and pack parts are precompressed with Brotli and declared in `_headers`, so Pages serves our stronger compression and decodes it for clients without Brotli.
+- A small `404.html` keeps missing files as real 404 responses instead of the Pages SPA fallback.
+
+```sh
+node cloudflare.mjs
+wrangler pages deploy target/cloudflare --project-name tinyasr --branch main
+```
+
+`./deploy-cloudflare.sh` runs both steps. The project's `pages.dev` address is `tinyasr-3ij.pages.dev`; custom domains (for example `tinyasr.devs.dev`) need a CNAME to that host. The GitHub Pages workflow and the Wi-Fi/own-server flow keep using the unmodified `public/` directory.
+
 The page stays quiet on the network until needed: it downloads only the shell and the UI module your browser can use (Rune for WebGPU, the much smaller formatter-only module otherwise). Language packs, the TinyASR engine and helper models download on demand with on-screen progress. Tap the download button on the language card (or record/import) while online to save a pack for offline use. Auto-detect starts in Persian until it learns a language from speech; it loads its detector and any newly detected pack only when needed. Use Save pack in auto mode to prepare both the detector and the current pack.
 
 ## How it works
@@ -51,7 +66,7 @@ The page stays quiet on the network until needed: it downloads only the shell an
 - **Persistent runtime cache.** Engine and support assets (`tinyasr-relaxed.wasm` with fallback to `tinyasr.wasm`, `silero_vad.onnx.gz`, `tinypar.tpar.gz`, `tinylid.bin.gz`) are fetched once through a shared Cache Storage version (`voice-local-assets-v…`) with in-flight request deduplication, streamed decoded bytes, and aggregate progress for the speech engine. Cached copies are reused offline.
 - **Lean service worker.** `public/sw.js` precaches only the tiny shell (`index.html`, versioned `styles.css`, manifest, icons, `packs/sizes.json`), not the Rune bundle or packs. Rune, formatter and runtime assets live in the versioned asset cache; old shell and asset cache versions are removed on activation. `compress.mjs` derives the cache versions and `?v=` hashes from content, so a rebuild invalidates only what changed.
 - **Animated status everywhere.** The HTML fallback shows spinner/indeterminate, determinate progress (with MB and percentage when the server provides a length), and completion checkmarks for the engine, the formatter module and the language pack, plus the busy mic pulse. The Rune canvas shows the same engine and pack progress via its animated ring and progress rows. Prefers-reduced-motion disables the animations and shows static progress instead.
-- **Offline reload.** After an online visit that loaded the shell and UI module, and a completed Save pack (which also caches the engine assets), a reload needs no network: the shell and modules come from Cache Storage and the pack comes from IndexedDB. Uncompressed and Brotli/gzip Wi-Fi serving both work. `python3 -m http.server` (or GitHub Pages) serves the raw files; `wifi.py` serves the precompressed `target/encoded/` files.
+- **Offline reload.** After an online visit that loaded the shell and UI module, and a completed Save pack (which also caches the engine assets), a reload needs no network: the shell and modules come from Cache Storage and the pack comes from IndexedDB. Uncompressed and Brotli/gzip Wi-Fi serving both work. `python3 -m http.server` (or GitHub Pages) serves the raw files; `wifi.py` serves the precompressed `target/encoded/` files, and the Cloudflare bundle serves precompressed files plus split pack parts.
 
 TinyASR supports about 75 languages across its language packs. Selecting a language chooses its matching pack. Auto-detect can download additional packs as the detected language changes. Tap a transcript word to play from there.
 

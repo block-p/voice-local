@@ -797,6 +797,28 @@ async function storePack(key, data) {
 }
 async function downloadPack(m, showProgress=report) {
   const local=(await wifiPacks())[m.file];
+  // Hosts with a per-file size limit may split a pack into parts (<25 MB each).
+  if(local?.parts?.length){
+    const total=local.decoded, buffer=new Uint8Array(total);
+    let n=0, ok=total>0;
+    try{
+      for(const part of local.parts){
+        const res=await fetch("./packs/"+part);
+        if(!res.ok || !res.body)throw new Error("pack part");
+        const reader=res.body.getReader();
+        for(;;){
+          const {done,value}=await reader.read();
+          if(done)break;
+          if(n+value.length>total)throw new Error("pack overflow");
+          buffer.set(value,n);n+=value.length;
+          const progress=total ? Math.min(1,n/total) : 0;
+          showProgress(m.name+" · "+Math.floor(progress*100)+"% of "+((local.br||total)/1e6).toFixed(1)+" MB",progress);
+        }
+      }
+      if(n!==total)throw new Error("short pack");
+    }catch{ok=false;}
+    if(ok && buffer[0]===84 && buffer[1]===90 && buffer[2]===70)return buffer.buffer;
+  }
   let response;
   if(local){
     response=await fetch("./packs/"+m.file).catch(()=>null);
