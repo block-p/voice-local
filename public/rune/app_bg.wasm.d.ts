@@ -15,7 +15,7 @@ export const languages: (a: number, b: number) => void;
 export const level: (a: number) => void;
 export const mount_rune_island: (a: any, b: number, c: number, d: number, e: number) => [number, number, number];
 export const start: () => [number, number];
-export const sync: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number) => void;
+export const sync: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number, t: number, u: number, v: number) => void;
 export const transcript: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___u8__u32__f32__f32______true_: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___alloc_e55a19737d9c830c___string__String__f32__f32__f32__alloc_e55a19737d9c830c___vec__Vec_u32___true_: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
@@ -29,7 +29,7 @@ export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___wasm
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___bool__wasm_bindgen_659a30850290f032___JsValue__true_: (a: number, b: number, c: number) => any;
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___bool______true_: (a: number, b: number, c: number) => void;
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___js_sys_d51577b5f9c212a6___Array______true_: (a: number, b: number, c: any) => void;
-export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___rune_gpu_3315a5d5bfb3a399___webgpu__bindings__GpuUncapturedErrorEvent______true_: (a: number, b: number, c: any) => void;
+export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___rune_gpu_546449df731cd2fa___webgpu__bindings__GpuUncapturedErrorEvent______true_: (a: number, b: number, c: any) => void;
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_Event__Event______true_: (a: number, b: number, c: any) => void;
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_FocusEvent__FocusEvent______true_: (a: number, b: number, c: any) => void;
 export const wasm_bindgen_659a30850290f032___convert__closures_____invoke___web_sys_ff5b7dcb8d2dd024___features__gen_FocusEvent__FocusEvent______true__23: (a: number, b: number, c: any) => void;

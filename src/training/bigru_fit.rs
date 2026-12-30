@@ -162,7 +162,7 @@ fn main() {
                     && !matches!(id[1], 1 | 3 | 5 | 11 | 13 | 14 | 16)
                     && rnd(100) < if id[1] == 0 { 32 } else { 15 }
                 {
-                    id[0] = 32 + rnd(8192);
+                    id[0] = 32 + rnd(net::WORDS);
                     if rnd(100) < 25 {
                         id[1] = 0;
                     }

@@ -1,8 +1,9 @@
 #[path = "neural.rs"]
 mod neural;
-use crate::features::{extract, norm};
+#[path = "style.rs"]
+mod style;
+use crate::features::norm;
 use std::{collections::HashMap, ops::Range};
-include!(concat!(env!("OUT_DIR"), "/weights.rs"));
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub enum Mode {
@@ -24,9 +25,11 @@ pub enum Kind {
     Important,
     Question,
     Code,
+    Bold,
+    Italic,
 }
 use Kind::*;
-pub const STYLES: [(Kind, &str); 11] = [
+pub const STYLES: [(Kind, &str); 13] = [
     (Body, "Paragraph"),
     (Title, "Heading"),
     (Sub, "Subheading"),
@@ -38,6 +41,8 @@ pub const STYLES: [(Kind, &str); 11] = [
     (Important, "Important"),
     (Question, "Question"),
     (Code, "Code"),
+    (Bold, "Bold"),
+    (Italic, "Italic"),
 ];
 pub struct Block {
     pub range: Range<usize>,
@@ -53,30 +58,17 @@ pub struct Notes {
     overrides: HashMap<usize, (String, Kind)>,
 }
 
-fn classify(ws: &[String]) -> Kind {
-    let mut scores = [0f32; 5];
-    let mut hits = 0;
-    for feature in extract(ws) {
-        if let Ok(i) = WEIGHTS.binary_search_by(|(k, _)| k.cmp(&feature.as_str())) {
-            if feature != "bias" && feature != "long" {
-                hits += 1;
-            }
-            for (score, w) in scores.iter_mut().zip(WEIGHTS[i].1) {
-                *score += w as f32 / 1024.;
-            }
-        }
-    }
-    if hits < 2 {
-        return Body;
-    }
-    let top = (0..5)
-        .max_by(|&i, &j| scores[i].total_cmp(&scores[j]))
-        .unwrap();
-    let confidence = 1. / scores.iter().map(|s| (s - scores[top]).exp()).sum::<f32>();
-    if confidence < 0.72 || (top == 2 && ws.len() > 6) {
-        return Body;
-    }
-    [Body, Task, Title, Bullet, Important][top]
+// Same order as KINDS in build.rs and style::C.
+const STYLE_KINDS: [Kind; style::C] = [
+    Body, Task, Title, Sub, Bullet, Important, Question, Quote, Code, Bold, Italic,
+];
+
+fn classify(ws: &[String]) -> (Kind, f32) {
+    let (i, confidence) = style::predict(
+        include_bytes!(concat!(env!("OUT_DIR"), "/style.bin")),
+        ws,
+    );
+    (STYLE_KINDS[i], confidence)
 }
 
 fn command(w: &[String], explicit: bool) -> Option<(Kind, usize)> {
@@ -103,8 +95,9 @@ fn command(w: &[String], explicit: bool) -> Option<(Kind, usize)> {
                 "bullet" | "بولت" => Some((Bullet, 1)),
                 "quote" | "نقلقول" => Some((Quote, 1)),
                 "todo" | "تسک" => Some((Task, 1)),
-                "title" | "task" | "question" | "سوال" | "مهم" | "important" | "bold" | "پررنگ"
-                | "کد"
+                "bold" | "بولد" | "پررنگ" | "highlight" => Some((Bold, 1)),
+                "italic" | "ایتالیک" | "کج" | "مورب" => Some((Italic, 1)),
+                "title" | "task" | "question" | "سوال" | "مهم" | "important" | "code" | "کد"
                     if explicit =>
                 {
                     Some((
@@ -112,7 +105,7 @@ fn command(w: &[String], explicit: bool) -> Option<(Kind, usize)> {
                             "title" => Title,
                             "task" => Task,
                             "question" | "سوال" => Question,
-                            "کد" => Code,
+                            "code" | "کد" => Code,
                             _ => Important,
                         },
                         1,
@@ -267,7 +260,6 @@ fn series(
                     | "لیست خریدم"
                     | "لیست خرید من"
             )
-            || (token(k - 1).ends_with(':') && k - start <= 6)
         {
             first = k;
             if tasks {
@@ -305,7 +297,6 @@ fn series(
     }
     let mut blocks = Vec::new();
     let mut i = first;
-    let mut commas = 0;
     let mut joined = false;
     while i < n {
         if hints[i].head > 0 || hints[i].stop {
@@ -359,9 +350,6 @@ fn series(
         }
         let comma = token(j - 1).ends_with([',', '،', '؛', ';']);
         let stop = token(j - 1).ends_with(['.', '!', '؟', '?']);
-        if comma {
-            commas += 1
-        }
         let mut end = offsets[j - 1].end;
         if shopping
             && j > i + 1
@@ -395,8 +383,12 @@ fn series(
             break;
         }
     }
-    if (blocks.len() < 2 && !(blocks.len() == 1 && hints[start].head > 0 && hints[first].split))
-        || (!named && (blocks.len() < 3 || commas == 0))
+    // An unnamed run of comma-separated words is ordinary prose, not a
+    // list.  Only an introduced list (heading, intro phrase or explicit
+    // spoken cue) can become bullets/tasks.
+    if !named
+        || (blocks.len() < 2
+            && !(blocks.len() == 1 && hints[start].head > 0 && hints[first].split))
     {
         return None;
     }
@@ -615,6 +607,34 @@ impl Notes {
                 {
                     return false;
                 }
+                // In Smart mode a formatting word at the start of an
+                // ordinary sentence ("Bold text is hard to read", "نکته مهم
+                // را در حاشیه نوشتم") is usually just prose.  Compare the
+                // intended command kind with the whole-sentence style
+                // prediction, allowing explicit colon commands unconditionally.
+                if smart
+                    && !matches!(kind, Body | Number)
+                    && !raw[offsets[start].clone()].ends_with(':')
+                {
+                    let end = (start + 1..n)
+                        .find(|&k| {
+                            raw[offsets[k - 1].end..offsets[k].start].contains('\n')
+                                || raw[offsets[k - 1].clone()]
+                                    .ends_with(['.', '?', '!', '؟', '؛', ';', '…'])
+                        })
+                        .unwrap_or(n);
+                    let (predicted, confidence) = classify(&words[start..end]);
+                    let compatible = kind == predicted
+                        || matches!((kind, predicted), (Title | Sub, Title | Sub));
+                    let reject = if predicted == Body {
+                        confidence >= 0.45
+                    } else {
+                        confidence >= 0.55
+                    };
+                    if reject && !compatible {
+                        return false;
+                    }
+                }
                 !smart
                     || !raw[offsets[start + count - 1].end..offsets[start + count].start]
                         .contains("\n\n")
@@ -667,11 +687,12 @@ impl Notes {
                 let enumeration = smart
                     && marker_number(j)
                         .is_some_and(|v| (v == 1 && has_next(j)) || (v > 1 && v == expected));
-                let marker = command(&words[j..], !smart).is_some_and(|(kind, len)| {
-                    !smart
-                        || prev.ends_with(['،', ','])
-                        || matches!(kind, Bullet | Number | Task)
-                        || (len == 2 && matches!(kind, Important | Code | Body))
+                let paused_here = self
+                    .pauses
+                    .binary_search(&(offsets[j].start as u32))
+                    .is_ok();
+                let marker = command(&words[j..], !smart).is_some_and(|_| {
+                    !smart || prev.ends_with(['،', ',']) || paused_here
                 });
                 let comma = smart && prev.ends_with([',', '،']) && list.is_some() && !is_item;
                 if boundary
@@ -721,7 +742,7 @@ impl Notes {
                 {
                     return Body;
                 }
-                if intro || (value.ends_with(':') && j - i <= 6) {
+                if intro {
                     return Title;
                 }
                 if let Some(k) = list {
@@ -755,17 +776,62 @@ impl Notes {
                 {
                     return Task;
                 }
-                if !phrase.contains("نباید")
+                let interrogative = words[i..j].iter().any(|w| {
+                    matches!(
+                        w.as_str(),
+                        "چیست"
+                            | "چیه"
+                            | "چطور"
+                            | "چطوره"
+                            | "چرا"
+                            | "کجا"
+                            | "کدام"
+                            | "کدوم"
+                            | "چند"
+                            | "چقدر"
+                            | "آیا"
+                            | "کی"
+                            | "کیه"
+                            | "چگونه"
+                            | "what"
+                            | "which"
+                            | "where"
+                            | "when"
+                            | "why"
+                            | "how"
+                            | "who"
+                            | "whose"
+                    )
+                });
+                if !interrogative
+                    && !phrase.contains("نباید")
                     && !phrase.contains("دیروز")
-                    && words[i..j].iter().take(4).any(|w| w == "باید")
+                    && words[i..j].iter().take(2).any(|w| w == "باید")
                 {
                     return Task;
                 }
-                let fallback = classify(&words[i..j]);
-                if fallback == Body {
-                    neural::phrase(&words[i..j])
-                } else {
+                let (mut fallback, confidence) = classify(&words[i..j]);
+                // The style model is tiny, so out-of-domain prose can look
+                // confidently like a heading, code block or quote.  Without
+                // an explicit spoken command or list cue, only styles whose
+                // wording is self-evident may be inferred from content:
+                // questions, direct tasks, and bold/italic requests.
+                if fallback == Bullet && list.is_none() {
+                    fallback = Body;
+                }
+                let threshold = match fallback {
+                    Question => 0.60,
+                    Task if !interrogative => 0.75,
+                    Bold | Italic => 0.90,
+                    Title if !interrogative && (2..=6).contains(&(j - i)) => 0.997,
+                    _ => f32::INFINITY,
+                };
+                if fallback != Body && confidence >= threshold {
                     fallback
+                } else if fallback == Body && confidence >= 0.72 {
+                    Body
+                } else {
+                    neural::phrase(&words[i..j])
                 }
             });
             if intro && !is_item {
@@ -866,6 +932,8 @@ impl Notes {
                 Quote => format!("> {s}"),
                 Important => format!("> **{s}**"),
                 Question => format!("**{s}**"),
+                Bold => format!("**{s}**"),
+                Italic => format!("*{s}*"),
                 Code => {
                     let fence = "`".repeat(
                         3.max(source.split(|c| c != '`').map(str::len).max().unwrap_or(0) + 1),
@@ -918,6 +986,86 @@ mod tests {
             render("Tasks tomorrow tasks tomorrow call Peter pay rent"),
             "# tasks tomorrow\n\n- [ ] call Peter\n- [ ] pay rent"
         );
+    }
+    #[test]
+    fn prose_with_formatting_words_stays_body() {
+        for raw in [
+            "Bold text is hard to read on a small screen.",
+            "Italic formatting is supported in the editor.",
+            "Bullet points make the notes easier to scan.",
+            "Code block examples are helpful for new users.",
+            "Code examples are helpful for new users.",
+            "Heading styles are available in the toolbar.",
+            "Quote this price in the final email.",
+            "Important note was on the table yesterday.",
+            "Important notes are saved in the shared folder.",
+            "Our team uses bullet points in every weekly update.",
+            "You can add a heading to any section of the document.",
+            "This question came up during the meeting.",
+            "Subheading text should be smaller than the heading.",
+            "Quote of the day is displayed in the lobby.",
+            "Code is deployed every Friday.",
+            "نکته مهم را در حاشیه صفحه نوشتم.",
+            "بولد کردن کلمات در این برنامه ممکن است.",
+            "ایتالیک کردن عنوان در این سند مجاز است.",
+            "بولت گذاشتن در این سند اختیاری است.",
+            "مهم است که این نکته را یادداشت کنم.",
+            "عنوان این کتاب خیلی طولانی است.",
+            "نکته مهم این جلسه را یادداشت کردم.",
+            "این پرسش را در گزارش نوشتم.",
+        ] {
+            assert_eq!(render(raw), raw, "{raw}");
+        }
+    }
+    #[test]
+    fn real_prose_is_not_reformatted() {
+        for raw in [
+            "تهران، پرجمعیت‌ترین شهر و پایتخت ایران، مرکز استان تهران است.",
+            "این کتاب (به انگلیسی: The Book) دربارهٔ اینکه آیا ماشین‌ها می‌توانند یاد بگیرند توضیح می‌دهد.",
+            "این مسئله را باید مهم‌ترین موضوع جلسه دانست.",
+            "برنامه‌نویسی شامل عمل‌هایی مثل: تحلیل، ایجاد الگوریتم‌ها و تست است.",
+            "آهنگ بارون",
+            "پیش‌بینی هفته چیست",
+            "تنظیمات هشدار",
+            "ساکت",
+            "قهوه",
+            "رویداد جدید",
+            "یک لیست جدید شروع کن",
+        ] {
+            assert_eq!(render(raw), raw, "{raw}");
+        }
+        assert_eq!(render("My trip"), "# My trip");
+    }
+    #[test]
+    fn explicit_commands_still_format() {
+        for (raw, want) in [
+            ("heading Quarterly results", "# Quarterly results"),
+            ("subheading Customer feedback", "## Customer feedback"),
+            ("bullet fresh basil", "- fresh basil"),
+            ("quote the early bird gets the worm", "> the early bird gets the worm"),
+            (
+                "important note bring your passport",
+                "> **bring your passport**",
+            ),
+            ("code block npm install", "```\nnpm install\n```"),
+            ("bold total amount", "**total amount**"),
+            ("italic foreign phrase", "*foreign phrase*"),
+            ("todo renew passport", "- [ ] renew passport"),
+            ("numbered item buy milk", "1. buy milk"),
+            ("new paragraph back to normal", "back to normal"),
+            ("عنوان نتایج سه ماهه", "# نتایج سه ماهه"),
+            ("زیر عنوان بازخورد مشتری", "## بازخورد مشتری"),
+            ("بولت ریحان تازه", "- ریحان تازه"),
+            ("نقل قول علم نور است", "> علم نور است"),
+            ("نکته مهم پاسپورت را بیاور", "> **پاسپورت را بیاور**"),
+            ("شروع کد چاپ سلام", "```\nچاپ سلام\n```"),
+            ("بولد مبلغ نهایی", "**مبلغ نهایی**"),
+            ("ایتالیک عبارت خارجی", "*عبارت خارجی*"),
+            ("تسک تمدید پاسپورت", "- [ ] تمدید پاسپورت"),
+            ("پاراگراف جدید برگردیم به متن عادی", "برگردیم به متن عادی"),
+        ] {
+            assert_eq!(render(raw), want, "{raw}");
+        }
     }
     #[test]
     fn questions_and_tasks() {

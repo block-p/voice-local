@@ -95,6 +95,7 @@ pub(super) fn document(s: &Voice, t: &Theme, mut body: El) -> El {
         let (size, weight) = match b.kind {
             Title => (23., 700.),
             Sub => (20., 650.),
+            Bold => (17., 700.),
             Question | Important => (17., 650.),
             Code => (15., 450.),
             _ => (17., 450.),
@@ -110,6 +111,8 @@ pub(super) fn document(s: &Voice, t: &Theme, mut body: El) -> El {
         .selectable(true);
         if b.kind == Code {
             words = words.font(TextStyle::new(size, weight).mono());
+        } else if b.kind == Italic {
+            words = words.font(TextStyle::new(size, weight).mono().italic());
         }
         let first = s.links.partition_point(|&(_, end)| end <= b.range.start);
         for (j, &(start, end)) in s.links.iter().enumerate().skip(first) {

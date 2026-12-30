@@ -8,15 +8,43 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Voice local">
-  <link rel="preload" href="./rune/app_bg.wasm?v=37ddd2a67fb6" as="fetch" type="application/wasm" crossorigin fetchpriority="high">
-  <link rel="modulepreload" href="./rune/app.js?v=37ddd2a67fb6">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./styles.css?v=9533cfb79716">
+  <style>
+    html,body{margin:0;background:#0b0b0c;color:#ece9e7}
+    .boot{position:fixed;z-index:9;inset:0;display:grid;place-items:center;box-sizing:border-box;padding:24px;color:#ece9e7;background:#0b0b0c;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;opacity:1;transition:opacity .18s ease}
+    .boot[hidden]{display:none}
+    .boot.is-leaving{opacity:0;pointer-events:none}
+    .boot-inner{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,300px);text-align:center}
+    .boot-wave{display:flex;height:46px;align-items:center;gap:4px;color:#ec234a}
+    .boot-wave i{display:block;width:3px;height:12px;border-radius:2px;background:currentColor;opacity:.55;animation:boot-wave 1s ease-in-out infinite}
+    .boot-wave i:nth-child(1),.boot-wave i:nth-child(7){animation-delay:-.55s}
+    .boot-wave i:nth-child(2),.boot-wave i:nth-child(6){animation-delay:-.35s}
+    .boot-wave i:nth-child(3),.boot-wave i:nth-child(5){animation-delay:-.15s}
+    .boot-wave i:nth-child(4){animation-delay:0s}
+    .boot-title{font-size:22px;font-weight:700;letter-spacing:.01em}
+    .boot-message{min-height:1.4em;color:#928e8e;font-size:13px;line-height:1.4}
+    .boot-progress{position:relative;width:100%;height:4px;overflow:hidden;border-radius:999px;background:#928e8e2e}
+    .boot-progress[hidden]{display:none}
+    #boot-bar{display:block;width:0;height:100%;border-radius:inherit;background:#ec234a;transition:width .15s linear}
+    .boot-progress.is-indeterminate #boot-bar{width:38%;animation:boot-slide 1.25s ease-in-out infinite}
+    @keyframes boot-wave{0%,100%{height:10px;opacity:.45}50%{height:42px;opacity:1}}
+    @keyframes boot-slide{0%{transform:translateX(-120%)}100%{transform:translateX(280%)}}
+    @media (prefers-reduced-motion: reduce){.boot-wave i,.boot-progress.is-indeterminate #boot-bar{animation:none}.boot-wave i{height:22px}.boot-progress.is-indeterminate #boot-bar{width:100%;opacity:.6}}
+  </style>
+  <link rel="stylesheet" href="./styles.css?v=2e57b04d9c04">
   <title>Voice local · TinyASR</title>
 </head>
 <body>
+<div id="boot" class="boot" role="status" aria-live="polite">
+  <div class="boot-inner">
+    <div class="boot-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="boot-title">Voice local</div>
+    <div id="boot-message" class="boot-message">Preparing…</div>
+    <div id="boot-progress" class="boot-progress is-indeterminate"><span id="boot-bar"></span></div>
+  </div>
+</div>
 <canvas id="voice" tabindex="0" aria-label="Voice local"></canvas>
 <div id="fallback" class="fallback" hidden>
   <div class="fallback-shell">
@@ -36,6 +64,22 @@
         </div>
         <p id="fallback-caption" class="fallback-caption">Preparing…</p>
         <p id="fallback-status" class="fallback-status" role="status" aria-live="polite" hidden>Preparing TinyASR…</p>
+        <div id="fallback-engine" class="fallback-task fallback-engine" hidden>
+          <div class="fallback-task-head">
+            <svg class="icon fallback-task-spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+            <svg class="icon fallback-task-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+            <span id="fallback-engine-label" class="fallback-task-label"></span>
+          </div>
+          <div class="fallback-task-track"><span id="fallback-engine-fill" class="fallback-task-fill"></span></div>
+        </div>
+        <div id="fallback-formatter" class="fallback-task fallback-formatter" hidden>
+          <div class="fallback-task-head">
+            <svg class="icon fallback-task-spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+            <svg class="icon fallback-task-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+            <span id="fallback-formatter-label" class="fallback-task-label"></span>
+          </div>
+          <div class="fallback-task-track"><span id="fallback-formatter-fill" class="fallback-task-fill"></span></div>
+        </div>
       </section>
       <section class="fallback-pack" aria-label="Language model">
         <div class="fallback-pack-row">
@@ -49,9 +93,13 @@
             <svg id="fallback-load-icon" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
           </button>
         </div>
-        <div id="fallback-download" class="fallback-download" hidden>
-          <span id="fallback-download-message"></span>
-          <div class="fallback-progress"><span id="fallback-progress"></span></div>
+        <div id="fallback-download" class="fallback-task fallback-download" hidden>
+          <div class="fallback-task-head">
+            <svg class="icon fallback-task-spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+            <svg class="icon fallback-task-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+            <span id="fallback-download-message" class="fallback-task-label"></span>
+          </div>
+          <div class="fallback-task-track"><span id="fallback-progress-fill" class="fallback-task-fill"></span></div>
         </div>
       </section>
       <section class="fallback-transcript" aria-label="Notes">
@@ -314,9 +362,36 @@ onmessage = async ev => {
 <script type="module">
 const $ = id => document.getElementById(id);
 const player = $("player");
+const bootEl=$("boot");
+const swReady = (window.isSecureContext && "serviceWorker" in navigator)
+ ? Promise.race([
+    navigator.serviceWorker.register("./sw.js",{scope:"./"}).then(()=>navigator.serviceWorker.ready),
+    new Promise(resolve=>setTimeout(()=>resolve(null),1800)),
+   ]).catch(err=>{console.warn("offline shell:",err);return null;})
+ : Promise.resolve(null);
 let ui, fallbackMode=false, selected=0, locked=false, copied=false, saveAudio=false;
-let message="Preparing TinyASR…", hint="", download="", progress=-1;
+let message="Preparing TinyASR…", hint="Checking saved language pack…", download="", progress=-1;
+let engineLabel="", engineProgress=-1, engineDone=false, engineDoneTimer=0, enginePending=false, engineReady=false;
 let words=[], plain="", frame=0;
+function bootSay(text){const el=$("boot-message");if(el)el.textContent=text;}
+let bootTimer=0;
+function hideBoot(){
+ if(!bootEl || bootEl.hidden)return;
+ bootEl.classList.add("is-leaving");
+ clearTimeout(bootTimer);
+ bootTimer=setTimeout(()=>{bootEl.hidden=true;bootEl.classList.remove("is-leaving");},200);
+}
+function bootProgress(fraction){
+ const wrap=$("boot-progress"),bar=$("boot-bar");
+ if(!wrap || !bar)return;
+ if(Number.isFinite(fraction) && fraction>=0){
+  wrap.classList.remove("is-indeterminate");
+  bar.style.width=(Math.max(0,Math.min(1,fraction))*100).toFixed(1)+"%";
+ }else{
+  wrap.classList.add("is-indeterminate");
+  bar.style.width="";
+ }
+}
 const time = sec => Number.isFinite(sec) ? Math.floor(sec/60)+":"+String(Math.floor(sec%60)).padStart(2,"0") : "--:--";
 function refresh(){
  if(frame || (!ui && !fallbackMode))return;
@@ -326,7 +401,8 @@ function refresh(){
   if(!player.paused)for(let i=words.length-1;i>=0;i--)if(words[i].p===+player.dataset.p && words[i].t<=player.currentTime){active=i;break;}
   if(ui){
    ui.sync(selected,ready,locked,!!recording,saveAudio,!player.paused,!!player.src&&!recording,copied,
-    message,hint,download,progress,time(player.currentTime)+" / "+time(player.duration),active);
+    message,hint,download,progress,time(player.currentTime)+" / "+time(player.duration),active,
+    engineLabel,engineProgress,engineDone);
   }
   if(fallbackMode)renderFallback(active);
  });
@@ -334,14 +410,127 @@ function refresh(){
 function status(value){message=value;refresh();}
 function report(value="",fraction=-1){download=value;progress=fraction;refresh();}
 for(const event of ["play","pause","timeupdate","loadedmetadata","ended"]) player.addEventListener(event,refresh);
+
+// One persistent cache for immutable support assets (wasm, VAD, language ID) shared with sw.js.
+const ASSET_CACHE="voice-local-assets-v2b5f89760eb3";
+let assetCachePromise;
+function openAssetCache(){
+ if(!("caches" in window))return Promise.resolve(null);
+ return assetCachePromise ??= caches.open(ASSET_CACHE).catch(()=>null);
+}
+const assetBytes=new Map(), assetTransfer=new Map(), engineAssets=new Map();
+function formatMB(n){return (n/1e6).toFixed(1);}
+function updateEngineProgress(){
+ if(!engineAssets.size)return;
+ let loaded=0,total=0,known=true;
+ for(const t of engineAssets.values()){loaded+=t.loaded;if(t.total>0)total+=t.total;else known=false;}
+ engineDone=false;
+ if(known && total>0){
+  const fraction=Math.min(1,loaded/total);
+  engineLabel="Speech engine · "+formatMB(loaded)+" / "+formatMB(total)+" MB · "+Math.round(fraction*100)+"%";
+  engineProgress=fraction;
+ }else{
+  engineLabel=loaded>0 ? "Speech engine · "+formatMB(loaded)+" MB…" : "Speech engine…";
+  engineProgress=-1;
+ }
+ refresh();
+}
+function finishEngineProgress(){
+ if(engineDone)return;
+ if(engineDoneTimer)clearTimeout(engineDoneTimer);
+ engineLabel="Speech engine ready";engineProgress=1;engineDone=true;refresh();
+ engineDoneTimer=setTimeout(()=>{engineLabel="";engineProgress=-1;engineDone=false;engineDoneTimer=0;refresh();},1400);
+}
+function clearEngineProgress(){
+ if(engineDoneTimer)clearTimeout(engineDoneTimer);
+ engineDoneTimer=0;engineLabel="";engineProgress=-1;engineDone=false;refresh();
+}
+function settleEngineProgress(){
+ if(assetTransfer.size)return;
+ if(enginePending){engineLabel="Starting speech engine…";engineProgress=-1;engineDone=false;refresh();return;}
+ if(engineReady && engineLabel && !engineDone)finishEngineProgress();
+}
+// Fetch once, remember in Cache Storage, and report aggregate transfer progress for the engine UI.
+function fetchAsset(url,onTransfer){
+ const href=new URL(url,location.href).href;
+ if(assetBytes.has(href))return assetBytes.get(href);
+ const task=(async()=>{
+  const cache=await openAssetCache();
+  if(cache){
+   const hit=await cache.match(href);
+   if(hit)return hit.arrayBuffer();
+  }
+  const transfer={loaded:0,total:0};
+  const report=()=>onTransfer ? onTransfer(transfer,false,true) : updateEngineProgress();
+  if(onTransfer)onTransfer(transfer,false,true);
+  else{assetTransfer.set(href,transfer);engineAssets.set(href,transfer);updateEngineProgress();}
+  let ok=false;
+  try{
+   const res=await fetch(href);
+   if(!res.ok)throw new Error(href.slice(href.indexOf("/",8)+1)+": "+res.status);
+   const encoded=res.headers.get("content-encoding");
+   const len=Number(res.headers.get("content-length"));
+   if(!encoded && Number.isFinite(len) && len>0)transfer.total=len;
+   report();
+   let buf;
+   if(res.body){
+    const reader=res.body.getReader(), chunks=[];let n=0;
+    for(;;){
+     const {done,value}=await reader.read();
+     if(done)break;
+     chunks.push(value);n+=value.length;transfer.loaded=n;report();
+    }
+    buf=new Uint8Array(n);let off=0;
+    for(const c of chunks){buf.set(c,off);off+=c.length;}
+    buf=buf.buffer;
+   }else{buf=await res.arrayBuffer();transfer.loaded=buf.byteLength;report();}
+   if(cache){
+    const type=res.headers.get("content-type")||(href.includes(".wasm")?"application/wasm":href.includes(".js")?"text/javascript":"application/octet-stream");
+    await cache.put(href,new Response(buf.slice(0),{headers:{"Content-Type":type}})).catch(()=>{});
+   }
+   ok=true;
+   return buf;
+  }finally{
+   if(onTransfer)onTransfer(ok?transfer:null,true,ok);
+   else{
+    assetTransfer.delete(href);
+    if(!ok)engineAssets.delete(href);
+    if(assetTransfer.size)updateEngineProgress();
+    settleEngineProgress();
+   }
+  }
+ })().catch(err=>{assetBytes.delete(href);throw err;});
+ assetBytes.set(href,task);
+ return task;
+}
+// Aggregate the two boot assets (module + WASM) into one download bar in the splash.
+const bootAssets=new Map();
+function watchBootAsset(key){
+ return (transfer,done,ok)=>{
+  if(transfer)bootAssets.set(key,transfer);else bootAssets.delete(key);
+  if(!bootAssets.size)return;
+  let loaded=0,total=0,known=true;
+  for(const t of bootAssets.values()){loaded+=t.loaded;if(t.total>0)total+=t.total;else known=false;}
+  if(known && total>0){
+   const fraction=Math.min(1,loaded/total);
+   bootSay("Downloading canvas interface · "+formatMB(loaded)+" / "+formatMB(total)+" MB · "+Math.round(fraction*100)+"%");
+   bootProgress(fraction);
+  }else if(loaded>0){
+   bootSay("Downloading canvas interface · "+formatMB(loaded)+" MB…");
+   bootProgress(-1);
+  }
+ };
+}
 // models next to the page (repository root: models/); downloaded on first use. They're stored gzip-compressed
 // (name.gz, unpacked here); a plain file of the name is used when there's no .gz. mb: the download (gzip) size
 const BASE = "./runtime/models/";
 async function helperModel(file){
   const url=BASE+file;
-  const response=await fetch(url);
-  if(response.ok)return response.arrayBuffer();
-  return fetchModelFile(url).then(r=>r.arrayBuffer()).then(gunzip);
+  try{
+    return await gunzip(await fetchAsset(url+".gz"));
+  }catch(err){
+    return (await fetchAsset(url)).slice(0);
+  }
 }
 const MODEL_BASE = "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/";
 // langs: what the page offers; English only in en-ru-uk (the other models still write English words said inside their speech)
@@ -528,7 +717,6 @@ let paras = [[]], openW = [], tail = [];  // frozen words, per recording (paragr
 const loaded = {}, loading = {}, packSaved = {};
 
 const threads = self.crossOriginIsolated && typeof SharedArrayBuffer === "function" ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-const get = f => fetch("./runtime/" + f).then(r => { if (!r.ok) throw new Error(f + ": " + r.status); return r.arrayBuffer(); });
 function engineWorker(id) {
   const src = URL.createObjectURL(new Blob([$("threads-src").textContent, $(id).textContent], { type: "text/javascript" }));
   const w = new Worker(src);
@@ -540,13 +728,16 @@ function engineWorker(id) {
 }
 let engine, detector;
 function ensureEngine(){
+  if(!engine)engineAssets.clear();
   if(auto() && !detector) detector=lidBoot().catch(err=>{
     detector=null;
     console.warn("Language detection unavailable",err);
   });
   if(!engine){
+    enginePending=true;engineReady=false;
+    engineLabel="Preparing speech engine…";engineProgress=-1;engineDone=false;
     status("Preparing speech recognition…");
-    engine=boot().catch(err=>{engine=null;throw err;});
+    engine=boot().catch(err=>{engine=null;enginePending=false;clearEngineProgress();throw err;});
   }
   return engine;
 }
@@ -635,45 +826,9 @@ async function downloadPack(m, showProgress=report) {
     throw new Error("Incomplete language pack. Try again.");
   return buffer.buffer;
 }
-// Start the Persian transfer after Rune paints. A recording starting during
-// the transfer consumes the same promise instead of downloading a second copy.
-const persian=MODELS[MODEL_OF.fa];
-let firstPack;
-async function preloadPersian(){
-  if(await readPack(persian.file,true)){
-    packSaved[persian.file]=true;
-    return;
-  }
-  const visible=()=>MODELS[selectedModelIndex()]===persian;
-  const packed=await downloadPack(persian,(label,progress)=>{
-    if(visible())report(label,progress);
-  });
-  const saved=await storePack(persian.file,packed).catch(()=>false);
-  packSaved[persian.file]=saved;
-  if(visible()){
-    report();
-    if(!saved){hint="Persian · Ready in this tab";refresh();}
-    else await updatePackHint();
-  }
-  // Hold the bytes in memory only when persistent storage was unavailable.
-  if(saved)firstPack=null;
-  return packed;
-}
-function startPersian(){
-  if(loading[persian.file] || loaded[persian.file])return;
-  firstPack=preloadPersian().catch(()=>{
-    firstPack=null;
-    if(MODELS[selectedModelIndex()]===persian){
-      report();
-      if(!locked)status("Persian download interrupted. Tap Save pack to retry.");
-    }
-  });
-}
+// Packs download only when needed (record, import, or the save button) and are
+// stored in IndexedDB, so a saved pack is never fetched a second time.
 async function preparePack(m){
-  if(m===persian && firstPack){
-    const bytes=await firstPack;
-    if(bytes){firstPack=null;return gunzip(bytes);}
-  }
   const cached=await readPack(m.file);
   if(cached){
     packSaved[m.file]=true;
@@ -765,6 +920,7 @@ function clearText() {
 function onWorker(ev) {
   const m = ev.data;
   if (m.type === "ready") {
+    enginePending=false;engineReady=true;settleEngineProgress();
     updatePackHint();
   } else if (m.type === "loaded") {
     loaded[m.file] = true; report(); const task = loading[m.file]; if (task) { delete loading[m.file]; task.resolve(); } updatePackHint();
@@ -801,9 +957,13 @@ const lidWait = {};
 const binaries=new Map();
 async function pick(name){
   if(!binaries.has(name)){
-    binaries.set(name,get(name+"-relaxed.wasm").catch(()=>null)
-      .then(b=>b && WebAssembly.validate(b) ? b : get(name+".wasm"))
-      .catch(err=>{binaries.delete(name);throw err;}));
+    binaries.set(name,(async()=>{
+      try{
+        const relaxed=await fetchAsset("./runtime/"+name+"-relaxed.wasm");
+        if(WebAssembly.validate(relaxed))return relaxed;
+      }catch(err){}
+      return fetchAsset("./runtime/"+name+".wasm");
+    })().catch(err=>{binaries.delete(name);throw err;}));
   }
   return (await binaries.get(name)).slice(0);
 }
@@ -1095,7 +1255,8 @@ async function updatePackHint(){
  const local=sizes[m.file];
  if(m!==MODELS[selectedModelIndex()])return;
  if(stored)packSaved[m.file]=true;
- hint=m.name+" · "+(stored ? "Saved on device" : loaded[m.file] ? "Ready in this tab" : local ? (local.br/1e6).toFixed(1)+" MB download" : Math.round(m.mb)+" MB download");
+ const size=local ? Math.round(local.br/1e6) : Math.round(m.mb);
+ hint=m.name+" · "+(stored ? "Saved on device" : loaded[m.file] ? "Ready in this tab" : size+" MB to save");
  refresh();
 }
 async function command(key){
@@ -1107,7 +1268,7 @@ async function command(key){
  if(key.startsWith("pick")){
   selected=Number(key.slice(4));const t=choices[selected].lang;
   if(t?.includes("-"))try{localStorage.setItem("tinyasr.variant."+base(t),t);}catch{}
-  hint="";report();status("Ready to record");return updatePackHint();
+  hint="Checking saved language pack…";report();status("Ready to record");return updatePackHint();
  }
  if(key==="mic")return mic();
  if(key==="filebtn"){$("file").value="";$("file").click();return;}
@@ -1188,22 +1349,34 @@ function renderFallback(activeWord=-1){
  $("fallback-language-dialog").querySelectorAll(".fallback-language-option").forEach((option,i)=>option.setAttribute("aria-pressed",String(i===selected)));
  picker.setAttribute("aria-label","Choose language: "+(choices[selected]?.name||"Auto-detect language"));
  $("fallback-hint").textContent=hint;
- $("fallback-load").disabled=!canAct||!!recording;
+ const loadButton=$("fallback-load");
+ loadButton.disabled=!canAct||!!recording;
  const model=MODELS[selectedModelIndex()];
  const savedPack=!!packSaved[model.file];
- $("fallback-load").setAttribute("aria-label",savedPack?"Load saved pack":"Save pack");
- $("fallback-load").title=savedPack?"Load saved pack":"Save pack";
+ loadButton.classList.toggle("is-saved",savedPack);
+ loadButton.setAttribute("aria-label",savedPack?"Load saved pack":"Save pack");
+ loadButton.title=savedPack?"Load saved pack":"Save pack";
  $("fallback-load-icon").innerHTML=savedPack?'<path d="m4 12 5 5L20 6"/>':'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>';
  $("fallback-import").disabled=!canAct;
  $("fallback-save-audio").hidden=!saveAudio;
  const statusEl=$("fallback-status");
  statusEl.textContent=message;
  statusEl.hidden=message==="Ready to record"||message==="Ready to record. Recognition runs on this device.";
- $("fallback-download").hidden=!download;
- $("fallback-download-message").textContent=download;
- const bar=$("fallback-progress");
- bar.parentElement.hidden=progress<0;
- bar.style.width=(Math.max(0,Math.min(1,progress))*100).toFixed(1)+"%";
+ const engineEl=$("fallback-engine");
+ engineEl.hidden=!engineLabel;
+ if(engineLabel){
+  engineEl.classList.toggle("is-done",engineDone);
+  engineEl.classList.toggle("is-indeterminate",!engineDone&&engineProgress<0);
+  $("fallback-engine-label").textContent=engineLabel;
+  $("fallback-engine-fill").style.width=engineDone?"100%":engineProgress<0?"":(Math.max(0,Math.min(1,engineProgress))*100).toFixed(1)+"%";
+ }
+ const dlEl=$("fallback-download");
+ dlEl.hidden=!download;
+ if(download){
+  dlEl.classList.toggle("is-indeterminate",progress<0);
+  $("fallback-download-message").textContent=download;
+  $("fallback-progress-fill").style.width=progress<0?"":(Math.max(0,Math.min(1,progress))*100).toFixed(1)+"%";
+ }
 
  $("fallback-transcript-title").textContent=fallbackModeName==="raw"?"Raw":"Notes";
  $("fallback-modes").querySelectorAll("button").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.mode===fallbackModeName)));
@@ -1293,42 +1466,121 @@ function openStyleChooser(index,block){
  $("fallback-style-quote").textContent=block.text;
  $("fallback-style-quote").dir=block.rtl?"rtl":"ltr";
  const list=$("fallback-style-list");
- const kindOrder=["Body","Title","Sub","Bullet","Number","Task","Done","Quote","Important","Question","Code"];
+ const kindOrder=["Body","Title","Sub","Bullet","Number","Task","Done","Quote","Important","Question","Code","Bold","Italic"];
  list.querySelectorAll(".fallback-language-option").forEach((opt,j)=>{
   opt.setAttribute("aria-pressed",String(kindOrder[j]===block.kind));
  });
  $("fallback-style-dialog").showModal();
 }
-async function initFallbackFormatter(){
- try{
-  const rune=await import("./rune/app.js?v=37ddd2a67fb6");
-  await rune.default({module_or_path:"./rune/app_bg.wasm?v=37ddd2a67fb6"});
-  notesApi=rune;
-  const styles=JSON.parse(notesApi.fallback_styles());
-  const list=$("fallback-style-list");
-  list.textContent="";
-  styles.forEach((title,j)=>{
-   const option=document.createElement("button");
-   option.type="button";option.className="fallback-language-option";option.setAttribute("aria-pressed","false");
-   const label=document.createElement("span");label.textContent=title;
-   const check=document.createElementNS("http://www.w3.org/2000/svg","svg");check.setAttribute("class","icon");check.setAttribute("viewBox","0 0 24 24");check.setAttribute("aria-hidden","true");check.innerHTML='<path d="m4 12 5 5L20 6"/>';
-   option.append(label,check);
-   option.onclick=()=>{
-    if(fallbackEditing!==null && notesApi){
-     fallbackNotes=JSON.parse(notesApi.fallback_style(fallbackEditing,j));
-     $("fallback-style-dialog").close();
-     refresh();
-    }
-   };
-   list.append(option);
-  });
-  rebuildByteMap();syncFallbackNotes();refresh();
- }catch(err){console.warn("Smart formatter unavailable; using raw mode.",err);}
+let formatterPromise=null, formatterScheduled=false;
+function fillStyleChoices(styles){
+ const list=$("fallback-style-list");
+ list.textContent="";
+ styles.forEach((title,j)=>{
+  const option=document.createElement("button");
+  option.type="button";option.className="fallback-language-option";option.setAttribute("aria-pressed","false");
+  const label=document.createElement("span");label.textContent=title;
+  const check=document.createElementNS("http://www.w3.org/2000/svg","svg");check.setAttribute("class","icon");check.setAttribute("viewBox","0 0 24 24");check.setAttribute("aria-hidden","true");check.innerHTML='<path d="m4 12 5 5L20 6"/>';
+  option.append(label,check);
+  option.onclick=()=>{
+   if(fallbackEditing!==null && notesApi){
+    fallbackNotes=JSON.parse(notesApi.fallback_style(fallbackEditing,j));
+    $("fallback-style-dialog").close();
+    refresh();
+   }
+  };
+  list.append(option);
+ });
+}
+let formatterTaskTimer=0, formatterShowTimer=0;
+function ensureFormatter(){
+ if(formatterPromise)return formatterPromise;
+ formatterPromise=(async()=>{
+  const row=$("fallback-formatter"),label=$("fallback-formatter-label"),fill=$("fallback-formatter-fill");
+  const js="./formatter/formatter.js?v=f641465bb6ff", wasm="./formatter/formatter_bg.wasm?v=f641465bb6ff";
+  const transfers=new Map();
+  let shown=false, finished=false;
+  const paint=()=>{
+   if(!shown)return;
+   let loaded=0,total=0,known=true;
+   for(const t of transfers.values()){
+    loaded+=t.loaded;
+    if(t.total>0)total+=t.total;else if(!t.done)known=false;
+   }
+   if(known && total>0){
+    const fraction=Math.min(1,loaded/total);
+    label.textContent="Smart formatter · "+formatMB(loaded)+" / "+formatMB(total)+" MB · "+Math.round(fraction*100)+"%";
+    row.classList.remove("is-indeterminate");fill.style.width=(fraction*100).toFixed(1)+"%";
+   }else{
+    label.textContent="Smart formatter"+(loaded>=100000?" · "+formatMB(loaded)+" MB…":"…");
+    row.classList.add("is-indeterminate");fill.style.width="";
+   }
+  };
+  const reveal=()=>{
+   if(shown||finished||formatterShowTimer)return;
+   formatterShowTimer=setTimeout(()=>{
+    formatterShowTimer=0;
+    if(finished)return;
+    shown=true;row.hidden=false;row.classList.remove("is-done");paint();
+   },180);
+  };
+  const watch=key=>(transfer,done,ok)=>{
+   if(!transfer){transfers.delete(key);return;}
+   transfers.set(key,{loaded:transfer.loaded,total:transfer.total,done:!!done});
+   reveal();paint();
+  };
+  const clearTask=()=>{
+   clearTimeout(formatterShowTimer);clearTimeout(formatterTaskTimer);formatterShowTimer=0;formatterTaskTimer=0;
+   row.hidden=true;row.classList.remove("is-done","is-indeterminate");fill.style.width="";
+  };
+  try{
+   const [,wasmBuf]=await Promise.all([
+    fetchAsset(js,watch("js")),
+    fetchAsset(wasm,watch("wasm")),
+   ]);
+   const mod=await import(js);
+   await mod.default({module_or_path:wasmBuf});
+   notesApi=mod;
+   fillStyleChoices(JSON.parse(notesApi.fallback_styles()));
+   rebuildByteMap();syncFallbackNotes();refresh();
+   finished=true;
+   clearTimeout(formatterShowTimer);formatterShowTimer=0;
+   if(shown){
+    row.classList.remove("is-indeterminate");row.classList.add("is-done");
+    label.textContent="Smart formatter ready";fill.style.width="100%";
+    formatterTaskTimer=setTimeout(clearTask,1400);
+   }
+  }catch(err){
+   formatterPromise=null;finished=true;clearTask();
+   console.warn("Smart formatter unavailable; using raw mode.",err);
+  }
+ })();
+ return formatterPromise;
+}
+async function waitForServiceWorker(){
+ await swReady;
+ if(!("serviceWorker" in navigator) || navigator.serviceWorker.controller)return;
+ await new Promise(resolve=>{
+  const done=()=>{navigator.serviceWorker.removeEventListener("controllerchange",done);resolve();};
+  navigator.serviceWorker.addEventListener("controllerchange",done);
+  setTimeout(done,1000);
+ });
+}
+function scheduleFormatter(){
+ if(formatterScheduled)return;formatterScheduled=true;
+ let kicked=false;
+ const cleanup=()=>{removeEventListener("pointerdown",kick);removeEventListener("keydown",kick);};
+ const kick=()=>{if(kicked)return;kicked=true;cleanup();ensureFormatter();};
+ addEventListener("pointerdown",kick,{passive:true});
+ addEventListener("keydown",kick);
+ const idle=()=>{if(kicked)return;waitForServiceWorker().then(()=>{if(kicked)return;kicked=true;cleanup();ensureFormatter();});};
+ if("requestIdleCallback" in window)requestIdleCallback(idle,{timeout:2200});else setTimeout(idle,1400);
 }
 function startFallback(error){
  ui=null;fallbackMode=true;ready=true;
  $("voice").hidden=true;
  $("fallback").hidden=false;
+ hideBoot();
  const picker=$("fallback-language");
  const list=$("fallback-language-list");
  if(!list.children.length)choices.forEach((choice,i)=>{
@@ -1366,28 +1618,34 @@ function startFallback(error){
  status(window.isSecureContext?"Ready to record. Recognition runs on this device.":"Use HTTPS to enable microphone access.");
  updatePackHint();
  setWaveLevel(0);
- initFallbackFormatter();
- requestAnimationFrame(()=>requestAnimationFrame(startPersian));
- if(window.isSecureContext&&"serviceWorker" in navigator)
-  navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(err=>console.warn("offline shell:",err));
+ scheduleFormatter();
 }
 try{
+ bootSay("Checking display support…");
  if (!navigator.gpu) throw new Error("WebGPU unavailable");
  const adapter=await navigator.gpu.requestAdapter();
  if(!adapter)throw new Error("No suitable WebGPU adapter was found");
- const rune=await import("./rune/app.js?v=37ddd2a67fb6");
- await rune.default({module_or_path:"./rune/app_bg.wasm?v=37ddd2a67fb6"});
+ bootSay("Starting canvas interface…");
+ bootProgress(-1);
+ bootAssets.clear();
+ const runeJs="./rune/app.js?v=5be99550978f",runeWasm="./rune/app_bg.wasm?v=5be99550978f";
+ const [,wasm]=await Promise.all([
+  fetchAsset(runeJs,watchBootAsset("js")),
+  fetchAsset(runeWasm,watchBootAsset("wasm")),
+ ]);
+ await waitForServiceWorker();
+ const rune=await import(runeJs);
+ await rune.default({module_or_path:wasm});
  rune.start();
+ // The compiled instance no longer needs the JS byte buffers; free them for mobile memory.
+ assetBytes.delete(new URL(runeJs,location.href).href);
+ assetBytes.delete(new URL(runeWasm,location.href).href);
  ui=rune;
  ui.languages(choices.map(c=>c.name));refresh();
  ready=true;
- requestAnimationFrame(()=>requestAnimationFrame(startPersian));
+ hideBoot();
  status("Ready to record");
  updatePackHint();
- if (window.isSecureContext && "serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(err => console.warn("offline shell:", err));
-}
-
 }catch(error){
  startFallback(error);
 }

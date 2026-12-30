@@ -2,78 +2,127 @@
 mod context;
 #[path = "src/train.rs"]
 mod train;
-// Train a small, deterministic multiclass logistic regression at build time.
-// Only a sorted table of coefficients is linked into the browser.
 #[path = "src/features.rs"]
 mod features;
-use std::{collections::BTreeMap, fmt::Write};
+// Train a small, deterministic block-style classifier at build time. Only the
+// quantized weights are linked into the browser.
+#[path = "src/style.rs"]
+mod style;
+use style::{C, H, N};
+const KINDS: [&str; C] = [
+    "body",
+    "task",
+    "heading",
+    "sub",
+    "bullet",
+    "important",
+    "question",
+    "quote",
+    "code",
+    "bold",
+    "italic",
+];
 fn main() {
     println!("cargo:rerun-if-changed=src/context.rs");
     println!("cargo:rerun-if-changed=src/train.rs");
     println!("cargo:rerun-if-changed=src/training/slots.txt");
     train::train();
     println!("cargo:rerun-if-changed=src/features.rs");
+    println!("cargo:rerun-if-changed=src/style.rs");
     println!("cargo:rerun-if-changed=src/examples.tsv");
-    let mut weights = BTreeMap::<String, [f64; 5]>::new();
-    let mut samples = Vec::new();
-    for line in include_str!("src/examples.tsv")
-        .lines()
-        .filter(|l| !l.is_empty())
-    {
+    let mut samples: Vec<(Vec<usize>, usize)> = Vec::new();
+    let mut counts = [0usize; C];
+    for line in include_str!("src/examples.tsv").lines() {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
         let (kind, values) = line.split_once('\t').unwrap();
-        let y = ["body", "task", "heading", "bullet", "important"]
+        let y = KINDS
             .iter()
             .position(|k| *k == kind)
-            .unwrap();
+            .unwrap_or_else(|| panic!("unknown style kind {kind}"));
         for value in values.split('|') {
-            let x = features::extract(
-                &value
-                    .split_whitespace()
-                    .map(features::norm)
-                    .collect::<Vec<_>>(),
-            );
-            for key in &x {
-                weights.entry(key.clone()).or_default();
+            let words = value
+                .split_whitespace()
+                .map(features::norm)
+                .filter(|w| !w.is_empty())
+                .collect::<Vec<_>>();
+            if words.is_empty() {
+                continue;
             }
-            samples.push((x, y));
+            counts[y] += 1;
+            samples.push((style::features(&words), y));
         }
     }
-    let mut seed = 17_u32;
-    for epoch in 0..90 {
+    let total = samples.len() as f32;
+    let weight: Vec<f32> = counts
+        .iter()
+        .map(|&n| {
+            if n == 0 {
+                0.
+            } else {
+                (total / (C as f32 * n as f32)).clamp(0.35, 3.)
+            }
+        })
+        .collect();
+    let mut seed = 2713_u32;
+    let mut rnd = |n: usize| {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        (seed >> 8) as usize % n
+    };
+    let mut a = vec![[0f32; H]; N];
+    let mut b = [[0f32; C]; H];
+    for w in a.iter_mut().flatten().chain(b.iter_mut().flatten()) {
+        *w = (rnd(2001) as f32 - 1000.) * 0.00006;
+    }
+    for epoch in 0..22 {
         for i in (1..samples.len()).rev() {
-            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
-            samples.swap(i, seed as usize % (i + 1));
+            samples.swap(i, rnd(i + 1));
         }
-        let lr = 0.19 / (1. + epoch as f64 * 0.04);
+        let rate = 0.085 / (1. + epoch as f32 * 0.045);
         for (x, y) in &samples {
-            let mut score = [0_f64; 5];
-            for key in x {
-                for (s, w) in score.iter_mut().zip(weights[key]) {
-                    *s += w;
+            let mut h = [0f32; H];
+            let mut z = [0f32; C];
+            let scale = 1. / (x.len() as f32).sqrt();
+            for &k in x {
+                for j in 0..H {
+                    h[j] += a[k][j] * scale;
                 }
             }
-            let exp = score.map(f64::exp);
-            let sum = exp.iter().sum::<f64>();
-            for key in x {
-                for (i, w) in weights.get_mut(key).unwrap().iter_mut().enumerate() {
-                    *w += lr * ((i == *y) as u8 as f64 - exp[i] / sum - 0.002 * *w);
+            for j in 0..H {
+                h[j] = h[j].tanh();
+                for k in 0..C {
+                    z[k] += h[j] * b[j][k];
+                }
+            }
+            let e = z.map(f32::exp);
+            let sum = e.iter().sum::<f32>();
+            let lr = rate * weight[*y];
+            let dz = std::array::from_fn::<_, C, _>(|k| {
+                ((k == *y) as u8 as f32 - e[k] / sum) * lr
+            });
+            let mut dh = [0f32; H];
+            for j in 0..H {
+                for k in 0..C {
+                    dh[j] += b[j][k] * dz[k];
+                    b[j][k] += h[j] * dz[k];
+                }
+                dh[j] *= scale * (1. - h[j] * h[j]);
+            }
+            for &k in x {
+                for j in 0..H {
+                    a[k][j] += dh[j];
                 }
             }
         }
     }
-    let mut table = String::from("static WEIGHTS:&[(&str,[i16;5])]=&[\n");
-    for (key, w) in weights {
-        writeln!(
-            table,
-            "({key:?},{:?}),",
-            w.map(|v| (v * 1024.).round() as i16)
-        )
-        .unwrap();
-    }
-    table.push_str("];");
+    let mut weights = Vec::with_capacity(N * H + H * C);
+    weights.extend(a.iter().flatten().map(|v| (v * 64.).round() as i8 as u8));
+    weights.extend(b.iter().flatten().map(|v| (v * 32.).round() as i8 as u8));
     std::fs::write(
-        std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("weights.rs"),
-        table,
+        std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("style.bin"),
+        &weights,
     )
     .unwrap();
 }

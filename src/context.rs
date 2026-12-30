@@ -3,6 +3,7 @@ pub const WIDTH: usize = 24;
 pub const INPUTS: usize = WIDTH * 5 + 4;
 pub const H: usize = 20;
 pub const OUT: usize = 6;
+#[allow(dead_code)]
 pub const BODY: usize = 0;
 pub const SHOP: usize = 1;
 pub const TODO: usize = 2;
@@ -10,7 +11,94 @@ pub const ITEM: usize = 3;
 pub const TASK: usize = 4;
 pub const NOTE: usize = 5;
 
+// Extra vocabulary and normalized spellings that should take precedence over
+// the original compact class table.
 pub fn class(w: &str) -> usize {
+    match w {
+        "ایمیل" | "شستن" | "تعویض" | "آبیاری" | "سفارش" | "پس" | "دادن" | "بردن"
+        | "آوردن" | "چیدن" | "گذاشتن" | "بستن" | "برگشتن" | "رسیدگی" | "هماهنگی"
+        | "لغو" | "تایید" | "ذخیره" | "اسکن" | "ویرایش" | "تایپ" | "ترجمه" | "چاپ"
+        | "ساختن" | "پختن" | "خریدن" | "fix" | "scan" | "return" | "change"
+        | "cancel" | "remind" | "deliver" | "drop" | "mail" | "ship" | "pack" | "unpack"
+        | "organize" | "sort" | "backup" | "transfer" | "register" | "enroll" | "apply"
+        | "replace" | "repair" | "hire" | "invite" | "confirm" | "attend" | "join"
+        | "start" | "stop" | "open" | "close" | "lock" | "unlock" | "turn" | "move"
+        | "share" | "download" | "upload" | "install" | "delete" | "reserve" | "draft"
+        | "edit" | "translate" | "approve" => 10,
+        "ها" | "های" | "هایی" | "هام" | "هات" | "هاش" | "هایم" | "هایت" | "هایش" => 22,
+        "dates" | "walnuts" | "almonds" | "cashews" | "peanuts" | "raisins" | "blueberries"
+        | "strawberries" | "raspberries" | "cranberries" | "spinach" | "kale" | "lettuce"
+        | "cabbage" | "broccoli" | "cauliflower" | "zucchini" | "eggplant" | "peppers"
+        | "corn" | "peas" | "beans" | "lentils" | "chickpeas" | "avocado" | "avocados"
+        | "radishes" | "radish" | "asparagus" | "basil" | "parsley" | "cilantro" | "mint"
+        | "dill" | "ginger" | "turmeric" | "cinnamon" | "nutmeg" | "paprika" | "vinegar"
+        | "ketchup" | "mustard" | "mayonnaise" | "soup" | "oats" | "granola" | "bagels"
+        | "bagel" | "rolls" | "buns" | "tortillas" | "pita" | "muffins" | "donuts"
+        | "cookies" | "crackers" | "chips" | "popcorn" | "candy" | "chocolate" | "jam"
+        | "syrup" | "lamb" | "pork" | "tuna" | "salmon" | "shrimp" | "prawns" | "bacon"
+        | "sausage" | "ham" | "turkey" | "tofu" | "spaghetti" | "noodles" | "sauce"
+        | "tomato" | "onion" | "carrot" | "lemon" | "lime" | "limes" | "banana" | "grape"
+        | "grapes" | "peach" | "peaches" | "pear" | "pears" | "plum" | "plums" | "apricot"
+        | "apricots" | "mango" | "mangoes" | "pineapple" | "melon" | "watermelon"
+        | "cantaloupe" | "kiwi" | "berries" | "vegetables" | "veggies" | "salad" | "toast"
+        | "spices" | "soda" | "deodorant" | "lotion" | "sunscreen" | "tissues" | "napkins"
+        | "wipes" | "detergent" | "cleaner" | "sponge" | "foil" | "wrap" | "bags"
+        | "batteries" | "cable" | "shirt" | "pants" | "jacket" | "coat" | "umbrella"
+        | "vitamins" | "bandages" | "stamps" | "envelopes" | "stationery"
+        | "notebook" | "pen" | "pencil" | "marker" | "glue" | "tape" | "scissors" | "trash"
+        | "charcoal" | "lighter" | "candles" | "flowers" | "seeds" | "soil" | "pot"
+        | "بادام" | "گردو" | "خرما" | "کشمش" | "تمشک" | "زغالاخته" | "اسفناج" | "کاهو"
+        | "کلم" | "بروکلی" | "گلکلم" | "کدو" | "بادمجان" | "ذرت" | "نخود" | "عدس"
+        | "لوبیا" | "آووکادو" | "تربچه" | "مارچوبه" | "ریحان" | "جعفری" | "نعناع"
+        | "شوید" | "زنجبیل" | "زردچوبه" | "دارچین" | "ادویه" | "سرکه" | "سس" | "کتشاپ"
+        | "خردل" | "مایونز" | "سوپ" | "بلغور" | "جو" | "بیسکویت" | "کراکر" | "چیپس"
+        | "پاپکورن" | "شکلات" | "کیک" | "کلوچه" | "مربا" | "شیره" | "خامه" | "گوسفند"
+        | "بوقلمون" | "میگو" | "بیکن" | "سوسیس" | "کالباس" | "پاستا" | "رشته" | "هلو"
+        | "گلابی" | "آلو" | "زردآلو" | "انبه" | "آناناس" | "طالبی" | "کیوی" | "توتفرنگی"
+        | "سالاد" | "حوله" | "اسفنج" | "فویل" | "سلفون" | "کیسه" | "باتری" | "کابل"
+        | "پاسپورت" | "گذرنامه" | "کلید" | "جوراب" | "پیراهن" | "شلوار" | "کاپشن" | "کت"
+        | "چتر" | "ویتامین" | "دارو" | "چسب" | "باند" | "تمبر" | "پاکت" | "دفتر"
+        | "مداد" | "خودکار" | "ماژیک" | "قیچی" | "زباله" | "ذغال" | "شمع" | "گل"
+        | "بذر" | "خاک" | "گلدان" | "قرص" | "نوشابه" | "زعفران" | "سبزیجات"
+        | "خورشت" | "قیمه" | "کوفته" | "فلافل" | "کوکی" | "کرم"
+        | "cake" | "cakes" | "omelet" | "omelette" | "lasagna" | "lasagne" | "burger"
+        | "burgers" | "cheeseburger" | "cheeseburgers" | "pizza" | "pizzas" | "saffron"
+        | "pie" | "pies" | "steak" | "steaks" | "sambar" | "pulav" | "tequila" | "sprite"
+        | "coke" | "spicy" | "غذا" | "املت" | "لازانیا" | "آش" | "خبر" | "خامهدار" | "تند"
+        | "پیتزا" => 7,
+        "fresh" | "dish" | "laundry" | "toilet" | "soy" | "hot" | "whole"
+        | "white" | "sour" | "whipped" | "cottage" | "red" | "baby" | "dried" | "canned"
+        | "frozen" | "cooking" | "baking" | "maple" | "roll" | "protein" | "energy"
+        | "trail" | "mixed" | "sunflower" | "pumpkin" | "chia" | "sesame" | "poppy"
+        | "chili" | "chilli" | "garlic" | "curry" | "plastic" | "tin" | "aluminum"
+        | "garbage" | "sandwich" | "hand" | "cotton" | "glass" | "مایع" | "دانه"
+        | "تن" | "مغز" | "پودر" | "کپسول" | "ژل" | "اسپری" | "ضد" | "رب" => 8,
+        "گازدار" | "معدنی" | "ظرفشویی" | "سنگ" | "سرخ" | "کاکائو" | "تلخ"
+        | "ترش" | "چکیده" | "یونانی" | "باسماتی" | "قهوهای" | "سوخاری" | "کباب"
+        | "چرخکرده" | "چرخ" | "قزل" | "قزلآلا" | "پیچ" | "دلمهای" | "صدفی" | "گیلاسی"
+        | "درختی" | "خونی" | "شیرین" | "سویا" | "کاغذ" | "دستشویی" | "لباسشویی"
+        | "ماشین" | "آبپز" | "بخارپز" | "کبابی" | "دودی" => 9,
+        "on" | "at" | "in" | "off" | "by" | "before" | "after" | "until" | "from"
+        | "for" | "under" | "over" | "about" | "without" | "some" | "any" | "تا"
+        | "کنار" | "داخل" | "روی" | "توی" | "بین" => 11,
+        "car" | "house" | "home" | "kitchen" | "bathroom" | "garden" | "room" | "dishes"
+        | "clothes" | "plants" | "windows" | "sheets" | "floor" | "table" | "license"
+        | "insurance" | "prescription" | "medicine" | "appointment" | "party" | "birthday"
+        | "dinner" | "lunch" | "breakfast" | "trip" | "flight" | "hotel" | "taxi" | "train"
+        | "package" | "letter" | "photos" | "pictures" | "docs" | "documents"
+        | "forms" | "fees" | "taxes" | "mortgage" | "loan" | "subscription" | "renewal"
+        | "registration" | "reservation" | "delivery" | "maintenance" | "cleaning"
+        | "اتاق" | "آشپزخانه" | "حمام" | "باغ" | "حیاط" | "لباس" | "ظرف"
+        | "ظرفها" | "پنجره" | "پنجرهها" | "ملافه" | "گیاه" | "کتاب" | "کتابها" | "مدرسه"
+        | "دانشگاه" | "کلاس" | "تمرین" | "مهمانی" | "تولد" | "شام" | "ناهار" | "صبحانه"
+        | "سفر" | "هتل" | "تاکسی" | "قطار" | "بسته" | "مدارک" | "فرم" | "هزینه"
+        | "مالیات" | "قسط" | "بیمه" | "نسخه" | "وقت" | "قرار" | "عکس" | "تصاویر"
+        | "یوسف" | "پریسا" | "مریم" | "مهدی" | "مهتاب" | "شهاب" | "نادر" | "یاسمین"
+        | "تعمیرکار" => 12,
+        _ => class_base(w),
+    }
+}
+fn class_base(w: &str) -> usize {
     match w {
         "shopping" | "grocery" | "packing" | "لیست" | "فهرست" => 1,
         "list" | "خریدم" | "خرید" => 2,

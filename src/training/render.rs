@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 #[path = "../features.rs"]
 mod features;
 #[path = "../notes.rs"]

@@ -1,36 +1,73 @@
-const CACHE = "voice-local-shell-v0e66ee7ab818";
-const shell = ["./", "./styles.css?v=9533cfb79716", "./manifest.webmanifest", "./icon.svg",
-  "./apple-touch-icon.png", "./rune/app.js?v=37ddd2a67fb6", "./rune/app_bg.wasm?v=37ddd2a67fb6"];
+const CACHE = "voice-local-shell-vd1efc5697702";
+const ASSETS = "voice-local-assets-v2b5f89760eb3";
+// Only the tiny app shell is precached. The Rune canvas bundle and formatter are
+// fetched on demand and kept in ASSETS (shared with the page), so a browser that
+// never uses one never downloads it.
+const shell = ["./", "./styles.css?v=2e57b04d9c04", "./manifest.webmanifest", "./icon.svg", "./apple-touch-icon.png", "./packs/sizes.json"];
+const scope = new URL(self.registration.scope);
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Reuse the browser cache populated by the first navigation.
-    await cache.addAll(shell.map(path => new Request(new URL(path,self.registration.scope),{cache:path.includes("?v=") ? "force-cache" : "no-cache"})));
+    await Promise.all(shell.map(async path => {
+      try {
+        const url = new URL(path, scope).href;
+        const res = await fetch(new Request(url, { cache: "no-cache" }));
+        if (res.ok && res.status === 200) await cache.put(url, res);
+      } catch {}
+    }));
     await self.skipWaiting();
   })());
 });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
-      if (key.startsWith("voice-local-shell-") && key !== CACHE) await caches.delete(key);
+      if (((key.startsWith("voice-local-shell-") && key !== CACHE) ||
+           (key.startsWith("voice-local-assets-") && key !== ASSETS))) await caches.delete(key);
     }
     await self.clients.claim();
   })());
 });
 self.addEventListener("fetch", event => {
-  const req=event.request;
-  if (req.method !== "GET" || !req.url.startsWith(self.registration.scope)) return;
-  const path=req.url.slice(self.registration.scope.length).split("?")[0];
-  if (!path.startsWith("runtime/") && !shell.some(item=>item.split("?")[0]==="./"+path) && path!=="index.html") return;
-  event.respondWith((async()=>{
-    const cache=await caches.open(CACHE);
-    const hit=await cache.match(path==="index.html" || !path ? "./" : req);
-    if(hit)return hit;
-    const res=await fetch(req);
-    if(res.ok && res.status===200) {
-      try { await cache.put(req,res.clone()); } catch {}
+  const req = event.request;
+  if (req.method !== "GET" || !req.url.startsWith(scope.href)) return;
+  const url = new URL(req.url);
+  const path = url.pathname.slice(scope.pathname.length);
+  if (req.mode === "navigate" || path === "" || path === "index.html") {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const shellUrl = new URL("./", scope).href;
+      const hit = await cache.match(shellUrl);
+      if (hit) return hit;
+      try {
+        const res = await fetch(req);
+        if (res.ok) await cache.put(shellUrl, res.clone()).catch(() => {});
+        return res;
+      } catch (err) {
+        return hit || Response.error();
+      }
+    })());
+    return;
+  }
+  const isShell = shell.some(item => new URL(item, scope).pathname === url.pathname);
+  const isAsset = path.startsWith("runtime/") || path.startsWith("formatter/") || path.startsWith("rune/");
+  if (!isShell && !isAsset) return;
+  // The page streams assets through fetchAsset() and writes them to ASSETS, which keeps
+  // download progress live; the worker serves cache hits and otherwise stays out of the way.
+  const streamedByPage = isAsset;
+  event.respondWith((async () => {
+    const cache = await caches.open(isAsset ? ASSETS : CACHE);
+    const hit = await cache.match(req);
+    if (hit) return hit;
+    if (streamedByPage) return fetch(req);
+    try {
+      const res = await fetch(req);
+      if (res.ok && res.status === 200 && res.type === "basic") {
+        await cache.put(req, res.clone()).catch(() => {});
+      }
+      return res;
+    } catch (err) {
+      return hit || Response.error();
     }
-    return res;
   })());
 });

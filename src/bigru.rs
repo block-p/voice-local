@@ -1,9 +1,10 @@
 // Two independent GRU directions, reset after the recurrent projection.
 // Input rows combine a token embedding, lexical class and preceding punctuation.
-pub const H: usize = 16;
+pub const H: usize = 40;
 pub const G: usize = H * 3;
 pub const K: usize = 8;
-pub const V: usize = 8192 + 32;
+pub const WORDS: usize = 16384;
+pub const V: usize = WORDS + 32;
 pub type State = [f32; H];
 pub type Row = [f32; G];
 pub type Logits = [f32; K];
@@ -13,7 +14,7 @@ pub fn ids(word: &str, class: usize, prev: &str) -> Ids {
         .bytes()
         .fold(2166136261u32, |h, b| (h ^ b as u32).wrapping_mul(16777619));
     [
-        32 + key as usize % 8192,
+        32 + key as usize % WORDS,
         class,
         if prev.ends_with(['.', '!', '؟', '?']) {
             25
@@ -24,13 +25,24 @@ pub fn ids(word: &str, class: usize, prev: &str) -> Ids {
         },
     ]
 }
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy)]
 pub struct Step {
     pub h: State,
     pub r: State,
     pub z: State,
     pub n: State,
     pub proj: State,
+}
+impl Default for Step {
+    fn default() -> Self {
+        Self {
+            h: [0.; H],
+            r: [0.; H],
+            z: [0.; H],
+            n: [0.; H],
+            proj: [0.; H],
+        }
+    }
 }
 #[inline]
 pub fn step(x: Row, rec: &[Row; H], prev: State) -> Step {

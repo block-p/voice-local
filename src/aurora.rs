@@ -5,6 +5,7 @@ glyph!(
 );
 glyph!(LINES, "M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4");
 glyph!(DOC, "M4 5h16M4 10h12M4 15h16M4 20h8");
+glyph!(LOAD, "M12 3a9 9 0 1 0 9 9");
 
 pub(super) struct Theme {
     motion: bool,
@@ -91,14 +92,23 @@ fn orb(s: &Voice, t: &Theme, w: f32, compact: bool) -> El {
         halo = halo.looping(
             LoopSpec::scale(1.7, 0., 0.98, 1.035).fps(20.),
         );
+    } else if t.motion && (!s.ready || s.busy) {
+        halo = halo.looping(LoopSpec::scale(1.6, 0., 0.985, 1.028));
     }
+    let ring_color = if s.live {
+        t.accent
+    } else if s.busy || !s.ready {
+        t.accent.alpha(0.55)
+    } else {
+        t.muted
+    };
     let mut lens = el()
         .key("lens")
         .size(d, d)
         .center()
         .radius(d * 0.5)
         .fill(t.surface)
-        .border_gradient(1.5, t.edge, if s.live { t.accent } else { t.muted })
+        .border_gradient(1.5, t.edge, ring_color)
         .child(icon(&MIC, d * 0.39).color(icon_color));
     if t.motion && s.live {
         lens = lens
@@ -129,6 +139,41 @@ fn orb(s: &Voice, t: &Theme, w: f32, compact: bool) -> El {
         ))
         .child(spectrum(s, t, n, false))
 }
+fn transfer_bar(t: &Theme, fraction: f32) -> El {
+    let track = row()
+        .w_full()
+        .h(4.)
+        .radius(2.)
+        .fill(t.muted.alpha(0.14))
+        .clip_rounded(2.);
+    if fraction >= 0. {
+        track.child(
+            el().w_frac(fraction.clamp(0., 1.))
+                .h(4.)
+                .radius(2.)
+                .fill(t.accent),
+        )
+    } else if t.motion {
+        track.child(
+            el().w_frac(0.34)
+                .h(4.)
+                .radius(2.)
+                .fill(t.accent)
+                .looping(LoopSpec::slide(1.2, [-1., 0.], [3.2, 0.])),
+        )
+    } else {
+        track.child(el().w_frac(0.55).h(4.).radius(2.).fill(t.accent.alpha(0.7)))
+    }
+}
+
+fn spinners(t: &Theme, size: f32) -> El {
+    let mut spin = icon(&LOAD, size).color(t.accent);
+    if t.motion {
+        spin = spin.looping(LoopSpec::rotation(0.95));
+    }
+    spin
+}
+
 fn languages_view(s: &Voice, t: &Theme) -> El {
     let mut list = col()
         .key("choices")
@@ -228,17 +273,15 @@ fn pack(s: &Voice, t: &Theme) -> El {
             )),
     );
     if !s.download.is_empty() {
-        group = group.child(label(&s.download, 13., 550., t.accent).wrap());
-        if s.progress >= 0. {
-            group = group.child(
-                row().h(4.).radius(2.).fill(t.muted.alpha(0.14)).child(
-                    el().w_frac(s.progress.clamp(0., 1.))
-                        .h(4.)
-                        .radius(2.)
-                        .fill(t.accent),
-                ),
-            );
-        }
+        group = group.child(
+            row()
+                .w_full()
+                .center_y()
+                .gap(7.)
+                .child(spinners(t, 15.))
+                .child(label(&s.download, 13., 550., t.accent).grow(1.).wrap()),
+        );
+        group = group.child(transfer_bar(t, s.progress));
     }
     t.glass(group, 26.)
 }
@@ -437,6 +480,38 @@ pub(super) fn view(s: &Voice, cx: &mut Cx<Voice>) -> El {
                 .wrap_anywhere()
                 .align(rune::Align::Center),
         );
+    }
+    if !s.engine.is_empty() {
+        let marker = if s.engine_done {
+            icon(&CHECK, 15.).color(t.accent)
+        } else {
+            spinners(&t, 15.)
+        };
+        let mut engine_row = col()
+            .w_full()
+            .max_w(320.)
+            .items_center()
+            .gap(5.)
+            .child(
+                row()
+                    .center()
+                    .gap(6.)
+                    .child(marker)
+                    .child(
+                        label(
+                            &s.engine,
+                            13.,
+                            500.,
+                            if s.engine_done { t.ink } else { t.muted },
+                        )
+                        .wrap()
+                        .align(rune::Align::Center),
+                    ),
+            );
+        if !s.engine_done {
+            engine_row = engine_row.child(transfer_bar(&t, s.engine_progress));
+        }
+        hero = hero.child(engine_row);
     }
     let area = (h - if compact { 578. } else { 645. }).clamp(132., 400.);
     let mut actions = row().center().gap(16.).px(18.).min_h(52.).child(button(
