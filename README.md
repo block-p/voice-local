@@ -37,7 +37,8 @@ The server listens on port 18764 and limits clients to the selected subnet. It n
 Cloudflare Pages serves the same site from `public/` but limits each static asset to 25 MiB. `cloudflare.mjs` builds a Pages bundle in `target/cloudflare/`:
 
 - The two large language packs (`fa.tzf` and `en-ru-uk.tzf`) are split into two sub-20 MiB parts and precompressed with quality-11 Brotli. `sizes.json` lists the parts and the browser downloads and reassembles them through the normal pack flow, falling back to Hugging Face if a part fails.
-- The shell, Rune, formatter, runtime WASM and pack parts are precompressed with Brotli and declared in `_headers`, so Pages serves our stronger compression and decodes it for clients without Brotli.
+- The Rune, formatter, runtime WASM, shell CSS/JS and pack parts are precompressed with Brotli and declared in `_headers`, so Pages serves our stronger compression and decodes it for clients without Brotli.
+- `index.html` stays uncompressed in the bundle: Cloudflare serves `/index.html` as a redirect to `/`, so a `_headers` rule for it never matches the real `/` request and the edge would compress the file twice (breaking hard reloads). Cloudflare compresses the plain HTML once for `/`.
 - A small `404.html` keeps missing files as real 404 responses instead of the Pages SPA fallback.
 
 ```sh

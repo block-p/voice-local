@@ -1,4 +1,4 @@
-const CACHE = "voice-local-shell-vb324b72247be";
+const CACHE = "voice-local-shell-vfb502bd011c1";
 const ASSETS = "voice-local-assets-v2b5f89760eb3";
 // Only the tiny app shell is precached. The Rune canvas bundle and formatter are
 // fetched on demand and kept in ASSETS (shared with the page), so a browser that

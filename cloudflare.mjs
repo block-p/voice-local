@@ -7,8 +7,12 @@ import {join,relative} from 'node:path';
 
 export const PUBLIC = 'public';
 export const OUT = 'target/cloudflare';
+// Cloudflare serves /index.html as a 308 redirect to "/", so a "/index.html"
+// rule in _headers never matches the real "/" request. Its edge compressor then
+// Brotli-compresses the file a second time and the browser shows binary noise.
+// Ship plain HTML at "/" and let Cloudflare compress it once.
 const PRECOMPRESS = [
-  'index.html','styles.css','sw.js',
+  'styles.css','sw.js',
   'rune/app.js','rune/app_bg.wasm',
   'formatter/formatter.js','formatter/formatter_bg.wasm',
   'runtime/tinyasr.wasm','runtime/tinyasr-relaxed.wasm',

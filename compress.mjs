@@ -22,7 +22,7 @@ for(const file of ['public/index.html','public/sw.js']){
   .replace(/(styles\.css\?v=)[a-f0-9]+/g,(_,prefix)=>prefix+styleRelease)
   .replace(/voice-local-assets-v[a-f0-9]+/g,'voice-local-assets-v'+assetRelease);
  if(file.endsWith('sw.js')){
-  const version=createHash('sha256').update(readFileSync('public/index.html')).update(readFileSync('public/styles.css')).digest('hex').slice(0,12);
+  const version=createHash('sha256').update('shell-v2').update(readFileSync('public/index.html')).update(readFileSync('public/styles.css')).digest('hex').slice(0,12);
   after=after.replace(/voice-local-shell-v[a-f0-9]+/,'voice-local-shell-v'+version);
  }
  if(before!==after)writeFileSync(file,after);
